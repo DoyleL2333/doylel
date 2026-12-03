@@ -1,0 +1,3349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>川川家今天的衣服 · 剑网3外观归档</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- JSZip 用于按自选体型打包导出 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- 思源宋体 & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crimson: {
+              DEFAULT: '#D92B2B',
+              bright: '#E83838',
+              deep: '#B81D1D',
+              soft: '#FDECEC'
+            },
+            champagne: {
+              DEFAULT: '#DFC178',
+              light: '#F3E3B5',
+              warm: '#C9A44E',
+              pale: '#FCF7E8'
+            },
+            rice: {
+              DEFAULT: '#FAF7F0',
+              card: '#FFFDF9',
+              warm: '#F3EDE0',
+              line: '#E6DEC8'
+            }
+          },
+          fontFamily: {
+            serif: ['"Noto Serif SC"', 'Songti SC', 'SimSun', 'serif'],
+            sans: ['Inter', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 米白色主底色（约60%）+ 圣火状矢量暗纹装饰（浅香槟金 & 正红微纹） */
+    body {
+      background-color: #FAF7F0;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M80 22 C96 42, 108 58, 102 80 C98 94, 88 100, 80 106 C72 100, 62 94, 58 80 C52 58, 64 42, 80 22 Z' stroke='%23DFC178' stroke-width='1.2' opacity='0.28'/%3E%3Cpath d='M80 44 C88 56, 93 66, 90 78 C88 86, 83 90, 80 94 C77 90, 72 86, 70 78 C67 66, 72 56, 80 44 Z' stroke='%23D92B2B' stroke-width='1' opacity='0.11'/%3E%3Ccircle cx='80' cy='124' r='10' stroke='%23DFC178' stroke-width='1' opacity='0.24'/%3E%3Cpath d='M70 124 L90 124 M80 114 L80 134' stroke='%23DFC178' stroke-width='0.8' opacity='0.22'/%3E%3C/g%3E%3C/svg%3E"),
+        radial-gradient(circle at 12% 8%, rgba(217, 43, 43, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 15%, rgba(223, 193, 120, 0.16) 0%, transparent 42%);
+      color: #2B1818;
+    }
+
+    .top-crimson-bar {
+      background: linear-gradient(120deg, #D92B2B 0%, #C62222 65%, #DFC178 145%);
+      border-bottom: 2px solid #DFC178;
+      box-shadow: 0 6px 24px rgba(217, 43, 43, 0.2);
+    }
+
+    .rice-card {
+      background-color: rgba(255, 253, 249, 0.96);
+      border: 1.5px solid #DFC178;
+      box-shadow: 0 8px 24px -8px rgba(184, 29, 29, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+    }
+
+    .ootd-game-frame {
+      position: relative;
+      background: radial-gradient(circle at 50% 30%, #4A1114 0%, #24080A 100%);
+      border: 2.5px solid #DFC178;
+      box-shadow:
+        0 0 0 3px #FFFDF9,
+        0 0 0 4.5px #DFC178,
+        0 14px 32px -8px rgba(217, 43, 43, 0.28),
+        inset 0 0 24px rgba(223, 193, 120, 0.22);
+    }
+
+    .ootd-corner {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-color: #F3E3B5;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .ootd-corner-tl { top: 6px; left: 6px; border-top: 2px solid; border-left: 2px solid; }
+    .ootd-corner-tr { top: 6px; right: 6px; border-top: 2px solid; border-right: 2px solid; }
+    .ootd-corner-bl { bottom: 6px; left: 6px; border-bottom: 2px solid; border-left: 2px solid; }
+    .ootd-corner-br { bottom: 6px; right: 6px; border-bottom: 2px solid; border-right: 2px solid; }
+
+    /* 三张名片层叠轮播与滑动切换动画 */
+    .ootd-carousel-stage {
+      position: relative;
+      width: 100%;
+      height: 368px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .ootd-stack-card {
+      position: absolute;
+      width: 222px;
+      aspect-ratio: 9 / 14;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease, box-shadow 0.48s ease;
+    }
+
+    .ootd-stack-center {
+      z-index: 20;
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+
+    .ootd-stack-left {
+      z-index: 10;
+      opacity: 0.42;
+      transform: translateX(-68px) scale(0.86) rotate(-3deg);
+      cursor: pointer;
+    }
+    .ootd-stack-left:hover {
+      opacity: 0.65;
+      transform: translateX(-74px) scale(0.88) rotate(-2deg);
+    }
+
+    .ootd-stack-right {
+      z-index: 10;
+      opacity: 0.42;
+      transform: translateX(68px) scale(0.86) rotate(3deg);
+      cursor: pointer;
+    }
+    .ootd-stack-right:hover {
+      opacity: 0.65;
+      transform: translateX(74px) scale(0.88) rotate(2deg);
+    }
+
+    @keyframes ootdSlideFromRight {
+      0% { opacity: 0.45; transform: translateX(64px) scale(0.88); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes ootdSlideFromLeft {
+      0% { opacity: 0.45; transform: translateX(-64px) scale(0.88); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    .anim-slide-next {
+      animation: ootdSlideFromRight 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .anim-slide-prev {
+      animation: ootdSlideFromLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dropzone-highlight {
+      border-color: #D92B2B !important;
+      background-color: #FDECEC !important;
+      transform: scale(1.01);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3EDE0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #DFC178;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D92B2B;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-crimson selection:text-white">
+
+  <!-- 顶部标题栏 -->
+  <header class="top-crimson-bar text-rice-card sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+
+        <!-- 左侧：头像区 + 可点击修改的主/副标题 -->
+        <div class="flex items-center gap-3.5 min-w-0 flex-1">
+          <div id="header-display-box" onclick="openHeaderEditModal()" title="点击修改头像、主标题与副标题"
+            class="flex items-center gap-3.5 min-w-0 flex-1 cursor-pointer group">
+            <div class="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-[#CD2725] border-2 border-champagne-light shadow-md overflow-hidden flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+              <img id="header-avatar-img" src="https://pic.82314912.xyz/api/cfile/AgACAgEAAyEGAATEcCnBAAKcwWsQBKKVpIbfC2EYEoCX6iodDPNsAAKGDGsbWNGARJR8gSrjTEnrAQADAgADbQADPQQ" onerror="this.onerror=null;this.src=createFallbackAvatarDataUrl()" alt="明教门派头像" class="w-full h-full object-cover" />
+            </div>
+
+            <div class="min-w-0 flex-1">
+              <h1 id="site-main-title"
+                class="font-serif text-xl sm:text-2xl font-bold tracking-wider text-champagne-light group-hover:text-white transition truncate drop-shadow-sm">
+                川川家今天的衣服 · 剑网3外观归档
+              </h1>
+              <p id="site-sub-title"
+                class="text-xs sm:text-sm text-champagne-light/95 group-hover:text-white mt-0.5 truncate transition">
+                角色衣橱 | 成衣 · 发型资料库
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：按自选体型打包导出 (.zip，支持成男/正太/成女/萝莉) + JSON备份 -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-rice-card/95 border border-champagne text-xs text-crimson font-bold shadow-sm">
+            <span>导出体型:</span>
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+              <input type="checkbox" id="export-check-chengnan" checked class="w-3.5 h-3.5 accent-crimson rounded cursor-pointer" />
+              <span>成男</span>
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+              <input type="checkbox" id="export-check-zhengtai" checked class="w-3.5 h-3.5 accent-crimson rounded cursor-pointer" />
+              <span>正太</span>
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+              <input type="checkbox" id="export-check-chengnv" checked class="w-3.5 h-3.5 accent-crimson rounded cursor-pointer" />
+              <span>成女</span>
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+              <input type="checkbox" id="export-check-luoli" checked class="w-3.5 h-3.5 accent-crimson rounded cursor-pointer" />
+              <span>萝莉</span>
+            </label>
+          </div>
+
+          <button type="button" onclick="exportZipArchive()" id="btn-export-zip"
+            class="px-4 py-2 rounded-xl bg-rice-card hover:bg-champagne-pale text-crimson border-2 border-champagne-light font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            <span>打包所选体型 (.zip)</span>
+          </button>
+
+          <button type="button" onclick="exportJsonBackup()" title="导出全量数据备份"
+            class="px-2.5 py-2 rounded-xl bg-crimson-deep/80 hover:bg-crimson-deep border border-champagne-light/60 text-rice-card text-xs font-semibold transition cursor-pointer">
+            备份
+          </button>
+          <label title="导入JSON备份"
+            class="px-2.5 py-2 rounded-xl bg-crimson-deep/80 hover:bg-crimson-deep border border-champagne-light/60 text-rice-card text-xs font-semibold transition cursor-pointer">
+            导入
+            <input type="file" accept=".json" class="hidden" onchange="importJsonBackup(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主体内容区 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- 1. 首页顶部：今日OOTD名片展示栏 + 全部外观总览 / 角色专属衣橱 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+      <!-- 左侧 5 列：今日OOTD -->
+      <div class="lg:col-span-5 rice-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+        <div class="flex items-start justify-between gap-2 pb-3 border-b border-champagne">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="font-serif text-xl sm:text-2xl font-bold text-crimson">今日OOTD</h2>
+              <span id="ootd-pool-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-crimson/10 text-crimson border border-crimson/25 font-bold">
+                全部名片轮播
+              </span>
+            </div>
+            <p id="ootd-linkage-hint" class="text-xs text-stone-600 mt-1">
+              当前未选定角色衣橱，在全部名片中轮播
+            </p>
+          </div>
+
+          <button type="button" onclick="openNamecardManagerModal()"
+            class="px-3 py-1.5 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs font-bold shadow-sm transition cursor-pointer flex items-center gap-1 shrink-0">
+            <span>⚙ 管理名片库与信息</span>
+          </button>
+        </div>
+
+        <!-- 三张名片层叠轮播舞台 -->
+        <div class="my-2 flex-1 flex flex-col items-center justify-center">
+          <div class="ootd-carousel-stage">
+            <!-- 左侧上一张名片 -->
+            <div id="ootd-prev-card-box" onclick="stepOotdCard(-1)" title="点击切换上一张名片"
+              class="ootd-stack-card ootd-stack-left ootd-game-frame hidden">
+              <img id="ootd-prev-img" src="" alt="上一张名片" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-black/25 pointer-events-none"></div>
+            </div>
+
+            <!-- 中间主展示名片 -->
+            <div id="ootd-center-card-box" class="ootd-stack-card ootd-stack-center ootd-game-frame">
+              <span class="ootd-corner ootd-corner-tl"></span>
+              <span class="ootd-corner ootd-corner-tr"></span>
+              <span class="ootd-corner ootd-corner-bl"></span>
+              <span class="ootd-corner ootd-corner-br"></span>
+
+              <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-1.5 pointer-events-none">
+                <div class="px-2 py-0.5 rounded-lg bg-black/65 backdrop-blur-sm border border-champagne text-champagne-light shadow flex items-center gap-1.5 max-w-full">
+                  <span class="w-1.5 h-1.5 rounded-full bg-crimson-bright shrink-0"></span>
+                  <span id="ootd-card-char-sect" class="font-serif text-[11px] font-bold tracking-wide truncate">
+                    鱼泽川 · 明教
+                  </span>
+                </div>
+                <span id="ootd-pool-counter" class="px-1.5 py-0.5 rounded bg-black/55 border border-champagne/50 text-[10px] text-champagne-light font-mono shrink-0">
+                  1/1
+                </span>
+              </div>
+
+              <img id="ootd-stage-img" src="" alt="今日OOTD名片"
+                onclick="openCurrentOotdLightbox()"
+                class="w-full h-full object-cover cursor-zoom-in" />
+
+              <div class="absolute bottom-0 inset-x-0 z-20 bg-gradient-to-t from-black/85 via-black/55 to-transparent pt-9 pb-3 px-3.5 flex items-end justify-between gap-2">
+                <p id="ootd-card-signature" class="font-serif text-xs text-rice-card leading-snug drop-shadow line-clamp-2">
+                  白沙大漠玉笛吹，一去三生渐忘谁
+                </p>
+                <button type="button" onclick="stepOotdCard(1)" title="滑动切换下一张名片"
+                  class="w-6 h-6 rounded-lg bg-crimson/85 hover:bg-crimson border border-champagne text-rice-card text-xs flex items-center justify-center cursor-pointer shrink-0 shadow">
+                  ↻
+                </button>
+              </div>
+            </div>
+
+            <!-- 右侧下一张名片 -->
+            <div id="ootd-next-card-box" onclick="stepOotdCard(1)" title="点击切换下一张名片"
+              class="ootd-stack-card ootd-stack-right ootd-game-frame hidden">
+              <img id="ootd-next-img" src="" alt="下一张名片" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-black/25 pointer-events-none"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧 7 列：全部外观总览 / 角色专属衣橱 -->
+      <div class="lg:col-span-7 rice-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3 border-b border-champagne pb-3">
+            <div>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <h2 id="unified-wardrobe-heading" class="font-serif text-xl sm:text-2xl font-bold text-crimson">全部外观总览</h2>
+                <button type="button" onclick="openCharacterManagerModal()"
+                  class="px-3 py-1 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs font-bold shadow-xs transition cursor-pointer flex items-center gap-1">
+                  <span>⚙ 角色管理</span>
+                </button>
+              </div>
+              <p id="unified-wardrobe-subtitle" class="text-xs text-stone-600 mt-1">
+                自动匹配角色设定体型，切换角色选项卡时左侧「今日OOTD」同步轮播该角色名片。
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="font-serif text-3xl font-black text-crimson" id="stat-total-count">0</span>
+              <span class="text-xs font-bold text-stone-600 ml-1">件外观</span>
+            </div>
+          </div>
+
+          <!-- 总览与角色选项卡 -->
+          <div id="character-wardrobe-tabs" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+
+        <!-- 下方计数方框 -->
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="p-3 rounded-xl bg-rice border border-champagne">
+            <div class="text-xs text-stone-600">成衣（礼盒/商城/同人/复刻/NPC）</div>
+            <div class="font-serif text-xl font-bold text-crimson mt-0.5" id="stat-clothes-count">0</div>
+          </div>
+          <div class="p-3 rounded-xl bg-rice border border-champagne">
+            <div class="text-xs text-stone-600">发型（金发 / 红发 / 灰发）</div>
+            <div class="font-serif text-xl font-bold text-champagne-warm mt-0.5" id="stat-hair-count">0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 手动录入外观面板（支持成男 / 正太 / 成女 / 萝莉四体型及各自偏色图） -->
+    <section class="rice-card rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-champagne pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rotate-45 bg-crimson inline-block"></span>
+          <h2 class="font-serif text-lg font-bold text-crimson">录入新外观</h2>
+          <span class="text-xs text-stone-600">（支持四体型原色立绘与各自偏色图上传）</span>
+        </div>
+        <span id="demo-data-badge" class="hidden items-center gap-2 text-xs bg-champagne/30 text-stone-800 px-3 py-1 rounded-full border border-champagne">
+          <span>含示例外观数据</span>
+          <button type="button" onclick="clearDemoRecords()" class="text-crimson font-bold underline cursor-pointer">清空示例</button>
+        </span>
+      </div>
+
+      <form id="manual-outfit-form" onsubmit="handleManualOutfitSubmit(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-800 mb-1">外观名称 *</label>
+            <input type="text" id="manual-name" placeholder="如：绒雪狸梦" required oninput="refreshManualFilenameHint()"
+              class="w-full px-3 py-2 rounded-xl bg-rice border border-champagne-warm focus:border-crimson outline-none text-sm text-stone-900" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-stone-800 mb-1">别名（选填）</label>
+            <input type="text" id="manual-alias" placeholder="如：拼好盒"
+              class="w-full px-3 py-2 rounded-xl bg-rice border border-champagne-warm focus:border-crimson outline-none text-sm text-stone-900" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-stone-800 mb-1">推出日期 *</label>
+            <input type="date" id="manual-date" value="2026-08-27" required
+              class="w-full px-3 py-2 rounded-xl bg-rice border border-champagne-warm focus:border-crimson outline-none text-sm text-stone-900" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-stone-800 mb-1">外观大类 *</label>
+            <select id="manual-main-category" onchange="syncManualSubCategoryOptions()"
+              class="w-full px-3 py-2 rounded-xl bg-rice border border-champagne-warm focus:border-crimson outline-none text-sm font-bold text-crimson">
+              <option value="成衣">成衣</option>
+              <option value="发型">发型</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-stone-800 mb-1">外观细分 *</label>
+            <select id="manual-sub-category"
+              class="w-full px-3 py-2 rounded-xl bg-rice border border-champagne-warm focus:border-crimson outline-none text-sm text-stone-900">
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-stone-800 mb-1">官方标价</label>
+            <input type="text" id="manual-price" placeholder="如：28000通宝"
+              class="w-full px-3 py-2 rounded-xl bg-rice border border-champagne-warm focus:border-crimson outline-none text-sm text-stone-900" />
+          </div>
+        </div>
+
+        <!-- 放入角色衣橱选择 -->
+        <div class="p-3 rounded-xl bg-rice border border-champagne flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-crimson">放入角色衣橱（自动匹配角色体型）：</span>
+            <span class="text-[11px] text-stone-600 ml-1">勾选角色后，该外观将归入对应角色衣橱并自动关联其体型</span>
+          </div>
+          <div id="manual-character-checkboxes" class="flex flex-wrap items-center gap-3 text-xs font-bold text-stone-800"></div>
+        </div>
+
+        <!-- 四体型（成男、正太、成女、萝莉）原色立绘 + 各自绑定偏色图上传区 -->
+        <div id="manual-four-body-upload-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+
+        <div class="flex justify-end gap-2.5 pt-1">
+          <button type="reset" onclick="resetManualForm()" class="px-4 py-2 rounded-xl border border-champagne-warm bg-rice hover:bg-rice-warm text-xs sm:text-sm font-semibold text-stone-700 cursor-pointer">
+            清空表单
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs sm:text-sm font-bold shadow transition cursor-pointer">
+            + 保存录入外观
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. 筛选与视图工具栏 -->
+    <section class="rice-card rounded-2xl p-4 space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 角色专属衣橱筛选 -->
+          <select id="filter-character-wardrobe-select" onchange="selectCharacterWardrobe(this.value)"
+            class="px-3 py-1.5 rounded-xl bg-champagne-pale border-2 border-champagne-warm text-xs font-bold text-crimson outline-none cursor-pointer">
+          </select>
+
+          <!-- 一级大类：全部大类 / 成衣 / 发型 -->
+          <div class="inline-flex rounded-xl bg-rice p-0.5 border border-champagne" id="main-category-filter-group">
+            <button type="button" onclick="setMainCategoryFilter('ALL')" data-main="ALL"
+              class="main-cat-pill px-3 py-1 rounded-lg text-xs font-bold bg-crimson text-rice-card cursor-pointer">全部大类</button>
+            <button type="button" onclick="setMainCategoryFilter('成衣')" data-main="成衣"
+              class="main-cat-pill px-3 py-1 rounded-lg text-xs font-semibold text-stone-800 cursor-pointer">成衣</button>
+            <button type="button" onclick="setMainCategoryFilter('发型')" data-main="发型"
+              class="main-cat-pill px-3 py-1 rounded-lg text-xs font-semibold text-stone-800 cursor-pointer">发型</button>
+          </div>
+
+          <!-- 多选体型筛选（全选 / 成男 / 正太 / 成女 / 萝莉） -->
+          <div id="body-type-multiselect-bar" class="flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-xs font-bold text-stone-800">
+            <span class="text-crimson">展示体型:</span>
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none pr-1.5 border-r border-champagne">
+              <input type="checkbox" id="filter-body-all" checked onchange="handleSelectAllBodyFilters(this.checked)" class="w-3.5 h-3.5 accent-crimson cursor-pointer" />
+              <span class="text-crimson">全选</span>
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+              <input type="checkbox" id="filter-body-chengnan" checked onchange="handleBodyFilterChange('chengnan')" class="w-3.5 h-3.5 accent-crimson cursor-pointer" />
+              <span>成男</span>
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+              <input type="checkbox" id="filter-body-zhengtai" checked onchange="handleBodyFilterChange('zhengtai')" class="w-3.5 h-3.5 accent-crimson cursor-pointer" />
+              <span>正太</span>
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+              <input type="checkbox" id="filter-body-chengnv" checked onchange="handleBodyFilterChange('chengnv')" class="w-3.5 h-3.5 accent-crimson cursor-pointer" />
+              <span>成女</span>
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+              <input type="checkbox" id="filter-body-luoli" checked onchange="handleBodyFilterChange('luoli')" class="w-3.5 h-3.5 accent-crimson cursor-pointer" />
+              <span>萝莉</span>
+            </label>
+          </div>
+          <div id="body-type-locked-badge" class="hidden px-3 py-1.5 rounded-xl bg-crimson/10 border border-crimson/25 text-xs font-bold text-crimson">
+            已锁定当前角色体型
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="filter-search-input" oninput="renderOutfitArchive()" placeholder="搜索名称 / 别名 / 偏色..."
+            class="px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm focus:border-crimson text-xs text-stone-900 outline-none w-36 sm:w-40" />
+
+          <button type="button" onclick="toggleSortDirection()" id="btn-sort-dir"
+            class="px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-xs font-bold text-crimson cursor-pointer whitespace-nowrap">
+            时间正序 ↑
+          </button>
+
+          <select id="filter-year-select" onchange="renderOutfitArchive()"
+            class="px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-xs font-bold text-stone-800 outline-none cursor-pointer">
+            <option value="ALL">全部年份</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 第二行：二级细分胶囊栏 + 表格/画廊视图切换 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-champagne/50">
+        <div class="flex flex-wrap items-center gap-1.5" id="sub-category-filter-pills"></div>
+
+        <div class="inline-flex rounded-xl bg-rice p-0.5 border border-champagne shrink-0">
+          <button type="button" onclick="setDisplayView('table')" id="btn-view-table"
+            class="px-3 py-1 rounded-lg text-xs font-bold bg-crimson text-rice-card cursor-pointer">表格</button>
+          <button type="button" onclick="setDisplayView('gallery')" id="btn-view-gallery"
+            class="px-3 py-1 rounded-lg text-xs font-semibold text-stone-800 cursor-pointer">画廊</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 外观归档列表主体 -->
+    <section id="archive-list-section"></section>
+
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="bg-crimson text-rice-card border-t-2 border-champagne py-3.5 px-4 text-center text-xs">
+    <span id="footer-brand-title" class="font-serif font-bold text-champagne-light">川川家今天的衣服 · 剑网3外观归档</span>
+    <span class="mx-2 opacity-60">|</span>
+    <span>正红 · 浅金 · 米白圣火典藏版 · 支持四体型独立点评、角色衣橱联动与按体型打包导出</span>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- 角色管理模态框（支持成男 / 正太 / 成女 / 萝莉） -->
+  <!-- ========================================================= -->
+  <div id="character-manager-modal" onclick="closeCharacterManagerModal()" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="rice-card rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden border-2 border-champagne shadow-2xl">
+      <div class="top-crimson-bar text-rice-card px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-champagne-light">角色衣橱管理</h3>
+          <p class="text-[11px] text-rice-card/90">创建新角色、修改已有角色的姓名与设定体型（成男/正太/成女/萝莉），或删除不再使用的角色衣橱</p>
+        </div>
+        <button type="button" onclick="closeCharacterManagerModal()" class="w-8 h-8 rounded-lg bg-rice-card/20 hover:bg-rice-card/35 text-white font-bold cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="handleCreateCharacter(event)" class="p-4 bg-rice border-b border-champagne grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center shrink-0">
+        <div class="sm:col-span-5">
+          <input type="text" id="new-char-name" placeholder="输入新角色姓名（如：鱼泽川）" required
+            class="w-full px-3 py-2 rounded-xl bg-white border border-champagne-warm focus:border-crimson outline-none text-xs sm:text-sm font-bold text-stone-900" />
+        </div>
+        <div class="sm:col-span-4">
+          <select id="new-char-body"
+            class="w-full px-3 py-2 rounded-xl bg-white border border-champagne-warm focus:border-crimson outline-none text-xs sm:text-sm font-bold text-crimson">
+            <option value="成男">设定体型：成男</option>
+            <option value="正太">设定体型：正太</option>
+            <option value="成女">设定体型：成女</option>
+            <option value="萝莉">设定体型：萝莉</option>
+          </select>
+        </div>
+        <div class="sm:col-span-3">
+          <button type="submit"
+            class="w-full py-2 px-3 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+            + 新建角色
+          </button>
+        </div>
+      </form>
+
+      <div id="character-manager-list" class="p-5 overflow-y-auto space-y-3 flex-1 bg-rice/40"></div>
+
+      <div class="px-5 py-3 bg-rice-warm border-t border-champagne flex justify-end gap-2 shrink-0">
+        <button type="button" onclick="closeCharacterManagerModal()" class="px-4 py-1.5 rounded-xl border border-champagne-warm bg-white text-xs font-semibold text-stone-700 cursor-pointer">关闭</button>
+        <button type="button" onclick="saveCharacterEditsAndClose()" class="px-5 py-1.5 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs font-bold shadow cursor-pointer">
+          保存角色信息
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 头像与标题编辑 + 交互式图片裁剪模态框 -->
+  <!-- ========================================================= -->
+  <div id="header-edit-modal" onclick="closeHeaderEditModal()" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="rice-card rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col overflow-hidden border-2 border-champagne shadow-2xl">
+      <div class="top-crimson-bar text-rice-card px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-champagne-light">自定义头像与标题设置</h3>
+          <p class="text-[11px] text-rice-card/90">支持上传图片并拖拽、缩放裁剪专属头像，或恢复默认头像</p>
+        </div>
+        <button type="button" onclick="closeHeaderEditModal()" class="w-8 h-8 rounded-lg bg-rice-card/20 hover:bg-rice-card/35 text-white font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-800 mb-1">衣橱主标题</label>
+            <input type="text" id="modal-main-title-input" placeholder="输入主标题"
+              class="w-full px-3 py-2 rounded-xl bg-rice border border-champagne-warm font-serif font-bold text-crimson outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-800 mb-1">衣橱副标题</label>
+            <input type="text" id="modal-sub-title-input" placeholder="输入副标题"
+              class="w-full px-3 py-2 rounded-xl bg-rice border border-champagne-warm text-stone-800 outline-none" />
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-rice border border-champagne space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <img id="modal-avatar-preview" src="https://pic.82314912.xyz/api/cfile/AgACAgEAAyEGAATEcCnBAAKcwWsQBKKVpIbfC2EYEoCX6iodDPNsAAKGDGsbWNGARJR8gSrjTEnrAQADAgADbQADPQQ" onerror="this.onerror=null;this.src=createFallbackAvatarDataUrl()" alt="当前头像预览" class="w-16 h-16 rounded-2xl bg-[#CD2725] border-2 border-champagne object-cover shadow" />
+              <div>
+                <div class="text-xs font-bold text-crimson">当前衣橱头像</div>
+                <div class="text-[11px] text-stone-600 mt-0.5">上传新图片后可使用下方裁剪器调整构图</div>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <label class="px-3 py-1.5 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs font-bold cursor-pointer text-center shadow-xs">
+                上传头像
+                <input type="file" id="avatar-crop-file-input" accept="image/*" class="hidden" onchange="handleAvatarFileForCrop(event)" />
+              </label>
+              <button type="button" onclick="resetModalAvatarToDefault()"
+                class="px-3 py-1.5 rounded-xl bg-white hover:bg-champagne-pale border border-champagne-warm text-stone-800 text-xs font-bold cursor-pointer">
+                恢复默认头像
+              </button>
+            </div>
+          </div>
+
+          <div id="avatar-cropper-workspace" class="hidden pt-3 border-t border-champagne/70 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-crimson">头像裁剪框（默认完整显示全图，按住拖拽位置，拖动滑块缩放）</span>
+              <span id="crop-zoom-label" class="text-xs font-mono font-bold text-stone-700">1.00x</span>
+            </div>
+
+            <div class="flex justify-center">
+              <div class="relative rounded-2xl overflow-hidden border-2 border-crimson shadow-inner bg-stone-900 select-none">
+                <canvas id="avatar-crop-canvas" width="240" height="240" class="block cursor-move touch-none"></canvas>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 px-2">
+              <span class="text-xs font-bold text-stone-700 shrink-0">缩放</span>
+              <input type="range" id="avatar-crop-zoom" min="0.5" max="3" step="0.02" value="1"
+                oninput="updateAvatarCropZoom(this.value)"
+                class="flex-1 accent-crimson cursor-pointer" />
+              <button type="button" onclick="applyCroppedAvatar()"
+                class="px-3.5 py-1.5 rounded-xl bg-champagne-warm hover:bg-champagne text-stone-950 text-xs font-bold cursor-pointer shrink-0">
+                确认裁剪应用
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2.5 pt-2 border-t border-champagne">
+          <button type="button" onclick="closeHeaderEditModal()" class="px-4 py-1.5 rounded-xl border border-champagne-warm bg-rice-warm text-xs font-semibold text-stone-700 cursor-pointer">取消</button>
+          <button type="button" onclick="saveHeaderEditModal()" class="px-5 py-1.5 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs font-bold shadow cursor-pointer">保存全部设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 编辑外观模态框（含四体型独立偏色图、分体型点评、角色专属配置及删除按钮） -->
+  <!-- ========================================================= -->
+  <div id="outfit-edit-modal" onclick="closeOutfitEditModal()" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="rice-card rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden border-2 border-champagne shadow-2xl">
+      <div class="top-crimson-bar text-rice-card px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-champagne-light">编辑外观信息</h3>
+          <p id="edit-modal-scope-hint" class="text-[11px] text-rice-card/90"></p>
+        </div>
+        <button type="button" onclick="closeOutfitEditModal()" class="w-8 h-8 rounded-lg bg-rice-card/20 hover:bg-rice-card/35 text-white font-bold cursor-pointer">✕</button>
+      </div>
+
+      <form id="outfit-edit-form" onsubmit="saveOutfitEditModal(event)" class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <input type="hidden" id="edit-outfit-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-stone-800 mb-1">外观名称 *</label>
+            <input type="text" id="edit-outfit-name" required
+              class="w-full px-3 py-2 rounded-xl bg-rice border border-champagne-warm focus:border-crimson outline-none text-stone-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-800 mb-1">别名（玩家俗称）</label>
+            <input type="text" id="edit-outfit-alias" placeholder="留空则不显示别名"
+              class="w-full px-3 py-2 rounded-xl bg-rice border border-champagne-warm focus:border-crimson outline-none text-stone-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-800 mb-1">推出日期 *</label>
+            <input type="date" id="edit-outfit-date" required
+              class="w-full px-3 py-2 rounded-xl bg-rice border border-champagne-warm focus:border-crimson outline-none text-stone-900" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-800 mb-1">外观大类 *</label>
+            <select id="edit-outfit-main-category" onchange="syncEditSubCategoryOptions()"
+              class="w-full px-3 py-2 rounded-xl bg-rice border border-champagne-warm focus:border-crimson outline-none font-bold text-crimson">
+              <option value="成衣">成衣</option>
+              <option value="发型">发型</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-800 mb-1">外观细分 *</label>
+            <select id="edit-outfit-sub-category"
+              class="w-full px-3 py-2 rounded-xl bg-rice border border-champagne-warm focus:border-crimson outline-none text-stone-900">
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-stone-800 mb-1">官方标价</label>
+            <input type="text" id="edit-outfit-price" placeholder="如：52000通宝"
+              class="w-full px-3 py-2 rounded-xl bg-rice border border-champagne-warm focus:border-crimson outline-none text-stone-900" />
+          </div>
+        </div>
+
+        <!-- 四体型独立偏色图管理与分体型点评 -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-crimson">四体型偏色图（选填，支持拖拽）与分体型点评</div>
+          <div id="edit-four-body-variants-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- 所属角色衣橱 -->
+        <div class="p-3 rounded-xl bg-rice border border-champagne space-y-1.5">
+          <div class="text-xs font-bold text-crimson">所属角色衣橱</div>
+          <div id="edit-outfit-char-checks" class="flex flex-wrap gap-3 text-xs font-bold text-stone-800"></div>
+        </div>
+
+        <!-- 角色衣橱专属设置：购入渠道、购入价格、偏色名称 -->
+        <div id="edit-char-purchase-section" class="hidden p-3.5 rounded-xl bg-champagne-pale border-2 border-champagne space-y-3">
+          <div class="text-xs font-bold text-crimson" id="edit-char-purchase-title">当前角色专属衣橱配置</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-stone-800 mb-1">购入渠道</label>
+              <select id="edit-char-channel" onchange="toggleEditPurchasePriceField()"
+                class="w-full px-3 py-2 rounded-xl bg-white border border-champagne-warm text-xs sm:text-sm font-bold text-stone-900 outline-none">
+                <option value="商城在架购入">商城在架购入</option>
+                <option value="万宝楼购入">万宝楼购入</option>
+                <option value="线下交易购入">线下交易购入</option>
+              </select>
+            </div>
+            <div id="edit-purchase-price-wrap" class="hidden">
+              <label class="block text-xs font-bold text-crimson mb-1">购入价格（元）</label>
+              <input type="text" id="edit-char-purchase-price" placeholder="如：1280"
+                class="w-full px-3 py-2 rounded-xl bg-white border-2 border-crimson/50 text-xs sm:text-sm font-bold text-stone-900 outline-none" />
+            </div>
+
+            <div id="edit-char-variant-name-wrap" class="hidden sm:col-span-2">
+              <label class="block text-xs font-bold text-crimson mb-1">当前角色持有偏色名称</label>
+              <input type="text" id="edit-char-variant-name" placeholder="输入偏色名称，如：黑金 / 月白 / 紫金（留空则默认显示原色）"
+                class="w-full px-3 py-2 rounded-xl bg-white border-2 border-champagne-warm focus:border-crimson text-xs sm:text-sm font-bold text-stone-900 outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部操作栏：删除按钮收拢在此处左侧，保存/取消在右侧 -->
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-champagne">
+          <div class="flex items-center gap-2">
+            <button type="button" id="btn-edit-modal-delete" onclick="requestDeleteFromEditModal()"
+              class="px-3.5 py-1.5 rounded-xl bg-crimson/10 hover:bg-crimson text-crimson hover:text-white border border-crimson/30 text-xs font-bold transition cursor-pointer">
+              删除该外观
+            </button>
+            <button type="button" id="btn-edit-modal-delete-confirm" onclick="confirmDeleteFromEditModal()"
+              class="hidden px-3.5 py-1.5 rounded-xl bg-crimson-deep hover:bg-crimson text-white text-xs font-bold shadow cursor-pointer">
+              确认彻底删除？
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="closeOutfitEditModal()" class="px-4 py-1.5 rounded-xl border border-champagne-warm bg-rice-warm text-xs font-semibold text-stone-700 cursor-pointer">取消</button>
+            <button type="submit" class="px-5 py-1.5 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs font-bold shadow cursor-pointer">保存修改</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 二级页面模态框：名片库管理 & 逐张编辑角色姓名/门派/签名 + 名片裁剪器 -->
+  <!-- ========================================================= -->
+  <div id="namecard-manager-modal" onclick="closeNamecardManagerModal()" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-40 hidden items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="rice-card rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border-2 border-champagne shadow-2xl">
+      <div class="top-crimson-bar text-rice-card px-5 py-3.5 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-champagne-light">今日OOTD · 名片库与名片信息编辑</h3>
+          <p class="text-[11px] text-rice-card/90">上传新名片或点击已有名片图片均可进行裁剪替换；支持编辑左上角「角色姓名、门派」与左下角「签名」。</p>
+        </div>
+        <button type="button" onclick="closeNamecardManagerModal()" class="w-8 h-8 rounded-lg bg-rice-card/20 hover:bg-rice-card/35 text-white font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="px-5 py-3 bg-rice border-b border-champagne flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <label class="px-4 py-2 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs font-bold cursor-pointer shadow-sm transition">
+          + 上传并裁剪新名片
+          <input type="file" accept="image/*" class="hidden" onchange="handleNamecardUploadForCrop(event, -1)" />
+        </label>
+        <span id="manager-card-count" class="text-xs font-bold text-crimson">共 0 张名片</span>
+      </div>
+
+      <div id="namecard-cropper-workspace" class="hidden px-5 py-4 bg-champagne-pale border-b-2 border-champagne space-y-3 shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="namecard-crop-title" class="text-xs font-bold text-crimson">名片裁剪工作台（拖拽图片调整位置，拖动滑块缩放，比例 9:14）</span>
+          <div class="flex items-center gap-2">
+            <label class="px-2.5 py-1 rounded-lg bg-white border border-champagne-warm text-stone-800 text-xs font-bold cursor-pointer">
+              重新选图
+              <input type="file" accept="image/*" class="hidden" onchange="handleNamecardReselectFile(event)" />
+            </label>
+            <button type="button" onclick="closeNamecardCropper()" class="px-2.5 py-1 rounded-lg bg-rice-warm text-stone-700 text-xs font-semibold cursor-pointer">取消裁剪</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-5">
+          <div class="relative rounded-xl overflow-hidden border-2 border-crimson shadow-md bg-stone-900 select-none shrink-0">
+            <canvas id="namecard-crop-canvas" width="180" height="280" class="block cursor-move touch-none"></canvas>
+          </div>
+          <div class="flex-1 max-w-xs w-full space-y-3">
+            <div class="flex items-center justify-between text-xs font-bold text-stone-700">
+              <span>画面缩放倍率</span>
+              <span id="namecard-crop-zoom-label" class="font-mono text-crimson">1.00x</span>
+            </div>
+            <input type="range" id="namecard-crop-zoom" min="0.5" max="3" step="0.02" value="1"
+              oninput="updateNamecardCropZoom(this.value)"
+              class="w-full accent-crimson cursor-pointer" />
+            <p class="text-[11px] text-stone-600">提示：点击下方任意已上传名片的图片，也可随时唤起此界面更换并重新裁剪。</p>
+            <button type="button" onclick="applyCroppedNamecard()"
+              class="w-full py-2 px-4 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs font-bold shadow cursor-pointer">
+              ✓ 确认裁剪并保存名片
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="manager-cards-list" class="p-5 overflow-y-auto space-y-4 flex-1 bg-rice/50"></div>
+
+      <div class="px-5 py-3 bg-rice-warm border-t border-champagne flex items-center justify-end gap-2.5 shrink-0">
+        <button type="button" onclick="closeNamecardManagerModal()" class="px-4 py-1.5 rounded-xl border border-champagne-warm bg-white text-xs font-semibold text-stone-700 cursor-pointer">关闭</button>
+        <button type="button" onclick="saveNamecardEditsAndClose()" class="px-5 py-1.5 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs font-bold shadow cursor-pointer">
+          保存名片信息并返回
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 独立点评编辑模态框（点击表格或画廊中的点评文字唤起） -->
+  <!-- ========================================================= -->
+  <div id="review-edit-modal" onclick="closeReviewEditModal()" class="fixed inset-0 bg-black/65 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="rice-card rounded-2xl max-w-md w-full overflow-hidden border-2 border-champagne shadow-2xl flex flex-col">
+      <div class="top-crimson-bar text-rice-card px-5 py-3 flex items-center justify-between">
+        <div>
+          <h3 id="review-modal-title" class="font-serif text-base font-bold text-champagne-light">编辑体型点评</h3>
+          <p id="review-modal-sub" class="text-[11px] text-rice-card/90">记录对该体型外观的实装感想与搭配评价</p>
+        </div>
+        <button type="button" onclick="closeReviewEditModal()" class="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="submitReviewEditModal(event)" class="p-5 space-y-4">
+        <input type="hidden" id="review-modal-outfit-id" />
+        <input type="hidden" id="review-modal-body-key" />
+        <div>
+          <textarea id="review-modal-textarea" rows="4" placeholder="输入感想、评价..."
+            class="w-full px-3 py-2 rounded-xl bg-rice border border-champagne-warm focus:border-crimson text-xs sm:text-sm text-stone-900 outline-none resize-y leading-relaxed"></textarea>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeReviewEditModal()" class="px-4 py-1.5 rounded-xl border border-champagne-warm bg-rice-warm text-xs font-semibold text-stone-700 cursor-pointer">取消</button>
+          <button type="submit" class="px-5 py-1.5 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs font-bold shadow cursor-pointer">保存点评</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 大图预览灯箱（支持翻页查看对应体型原色立绘与偏色图 + 替换/移除当前立绘） -->
+  <div id="photo-lightbox" onclick="closePhotoLightbox()" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="rice-card rounded-2xl max-w-3xl w-full overflow-hidden border-2 border-champagne shadow-2xl flex flex-col max-h-[92vh]">
+      <div class="top-crimson-bar text-rice-card px-4 py-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h4 id="lightbox-heading" class="font-serif font-bold text-champagne-light text-base truncate">预览</h4>
+          <p id="lightbox-sub" class="text-xs text-rice-card/85 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="lightbox-page-badge" class="hidden px-2.5 py-1 rounded-lg bg-black/40 border border-champagne/60 text-xs font-bold text-champagne-light">
+            1 / 2 · 原色立绘
+          </span>
+          <button type="button" onclick="closePhotoLightbox()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div class="relative p-4 bg-stone-950 flex-1 overflow-auto flex items-center justify-center min-h-[320px]">
+        <button type="button" id="lightbox-prev-btn" onclick="stepLightboxPage(-1)"
+          class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-10 px-3 py-2 rounded-xl bg-crimson/90 hover:bg-crimson border border-champagne text-rice-card text-xs font-bold shadow-lg cursor-pointer">
+          ‹ 上一页
+        </button>
+
+        <img id="lightbox-image" src="" alt="大图" class="max-h-[68vh] w-auto object-contain rounded-xl border border-champagne/50" />
+
+        <button type="button" id="lightbox-next-btn" onclick="stepLightboxPage(1)"
+          class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-10 px-3 py-2 rounded-xl bg-crimson/90 hover:bg-crimson border border-champagne text-rice-card text-xs font-bold shadow-lg cursor-pointer">
+          下一页 ›
+        </button>
+      </div>
+
+      <div id="lightbox-action-bar" class="hidden px-4 py-3 bg-rice-warm border-t border-champagne flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div id="lightbox-page-dots" class="flex items-center gap-2 text-xs font-bold text-stone-700"></div>
+        <div class="flex items-center gap-2">
+          <label class="px-3.5 py-1.5 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs font-bold cursor-pointer shadow-xs">
+            替换当前图片
+            <input type="file" id="lightbox-replace-input" accept="image/*" class="hidden" onchange="handleLightboxReplaceImage(event)" />
+          </label>
+          <button type="button" onclick="handleLightboxRemoveImage()"
+            class="px-3.5 py-1.5 rounded-xl bg-white hover:bg-crimson/10 border border-crimson/40 text-crimson text-xs font-bold cursor-pointer">
+            移除当前图片
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示容器 -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================
+    // 1. 四体型元数据统一配置（成男 / 正太 / 成女 / 萝莉）
+    // =========================================================
+    const BODY_TYPES = [
+      { key: 'chengnan', label: '成男', imgField: 'chengnanImg', variantField: 'chengnanVariantImg', reviewField: 'chengnanReview' },
+      { key: 'zhengtai', label: '正太', imgField: 'zhengtaiImg', variantField: 'zhengtaiVariantImg', reviewField: 'zhengtaiReview' },
+      { key: 'chengnv',  label: '成女', imgField: 'chengnvImg',  variantField: 'chengnvVariantImg',  reviewField: 'chengnvReview'  },
+      { key: 'luoli',    label: '萝莉', imgField: 'luoliImg',    variantField: 'luoliVariantImg',    reviewField: 'luoliReview'    }
+    ];
+
+    function getBodyMeta(keyOrLabel) {
+      return BODY_TYPES.find(b => b.key === keyOrLabel || b.label === keyOrLabel) || BODY_TYPES[0];
+    }
+
+    // =========================================================
+    // 2. IndexedDB 本地持久化存储
+    // =========================================================
+    const DB_NAME = 'XiaomijiaoYuzhechuanArchiveDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'archiveStore';
+    let dbRef = null;
+
+    function openArchiveDB() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) {
+          resolve(null);
+          return;
+        }
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = (e) => {
+          dbRef = e.target.result;
+          resolve(dbRef);
+        };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function storageGet(key) {
+      return new Promise((resolve) => {
+        if (!dbRef) {
+          try {
+            const raw = localStorage.getItem(key);
+            resolve(raw ? JSON.parse(raw) : null);
+          } catch {
+            resolve(null);
+          }
+          return;
+        }
+        const tx = dbRef.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.get(key);
+        req.onsuccess = () => resolve(req.result ?? null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function storageSet(key, val) {
+      return new Promise((resolve) => {
+        if (!dbRef) {
+          try {
+            localStorage.setItem(key, JSON.stringify(val));
+          } catch {
+            showToast('本地存储已满，请及时导出 JSON 备份！', 'error');
+          }
+          resolve();
+          return;
+        }
+        const tx = dbRef.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        store.put(val, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
+
+    // =========================================================
+    // 3. 默认头像、分类体系与状态定义
+    // =========================================================
+    const DEFAULT_MAIN_TITLE = '川川家今天的衣服 · 剑网3外观归档';
+    const DEFAULT_SUB_TITLE = '角色衣橱 | 成衣 · 发型资料库';
+    const DEFAULT_AVATAR_URL = 'https://pic.82314912.xyz/api/cfile/AgACAgEAAyEGAATEcCnBAAKcwWsQBKKVpIbfC2EYEoCX6iodDPNsAAKGDGsbWNGARJR8gSrjTEnrAQADAgADbQADPQQ';
+
+    const CATEGORY_TREE = {
+      '成衣': ['外装礼盒', '商城成衣', '同人嘉年华', '复刻外装', 'NPC外装'],
+      '发型': ['金发', '红发', '灰发']
+    };
+
+    function inferMainCategoryFromSub(sub) {
+      if (CATEGORY_TREE['发型'].includes(sub)) return '发型';
+      return '成衣';
+    }
+
+    function createFallbackAvatarDataUrl() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 1000 1000">
+        <rect width="1000" height="1000" fill="#CD2725"/>
+        <g fill="#F3E1AF">
+          <circle cx="500" cy="708" r="46"/>
+          <path d="M521 124 C458 164, 412 232, 405 314 C382 282, 366 244, 364 206 C302 268, 276 356, 300 448 C316 512, 360 562, 418 592 C382 536, 382 468, 418 412 C410 472, 438 524, 486 552 C458 480, 478 400, 528 344 C520 416, 552 476, 600 508 C584 552, 556 580, 520 596 C618 592, 696 520, 716 424 C728 368, 712 316, 684 276 C680 324, 656 360, 620 380 C636 320, 616 260, 574 224 C578 272, 558 312, 526 336 C504 260, 508 188, 521 124 Z"/>
+          <path d="M602 162 C562 202, 550 262, 574 308 C622 284, 638 220, 602 162 Z"/>
+          <path d="M202 492 C196 504, 210 546, 246 594 C298 662, 362 706, 402 722 C408 796, 444 878, 500 882 C556 878, 592 796, 598 722 C638 706, 702 662, 754 594 C790 546, 804 504, 798 492 C790 484, 774 516, 748 534 C714 556, 686 574, 638 592 C606 604, 582 628, 572 674 C562 726, 540 774, 500 778 C460 774, 438 726, 428 674 C418 628, 394 604, 362 592 C314 574, 286 556, 252 534 C226 516, 210 484, 202 492 Z M322 594 C350 604, 368 626, 364 656 C360 682, 344 696, 330 688 C318 680, 322 658, 326 642 C330 626, 322 614, 310 618 C298 622, 294 644, 300 666 C282 648, 274 624, 284 606 C292 592, 308 590, 322 594 Z M678 594 C692 590, 708 592, 716 606 C726 624, 718 648, 700 666 C706 644, 702 622, 690 618 C678 614, 670 626, 674 642 C678 658, 682 680, 670 688 C656 696, 640 682, 636 656 C632 626, 650 604, 678 594 Z"/>
+        </g>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function createReferenceAvatarDataUrl() {
+      return DEFAULT_AVATAR_URL;
+    }
+
+    function createSampleNamecardSvg(charName, sect, signature, accentHex) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="540" height="840" viewBox="0 0 540 840">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${accentHex}"/>
+            <stop offset="55%" stop-color="#380C10"/>
+            <stop offset="100%" stop-color="#190507"/>
+          </linearGradient>
+        </defs>
+        <rect width="540" height="840" fill="url(#g)"/>
+        <circle cx="270" cy="340" r="145" fill="#DFC178" fill-opacity="0.08" stroke="#DFC178" stroke-width="2"/>
+        <path d="M270 190 C306 238, 330 278, 316 332 C306 368, 286 386, 270 404 C254 386, 234 368, 224 332 C210 278, 234 238, 270 190 Z" fill="none" stroke="#F3E3B5" stroke-width="2.5"/>
+        <text x="270" y="475" font-family="serif" font-size="34" fill="#F3E3B5" text-anchor="middle" font-weight="bold">${charName} · ${sect}</text>
+        <text x="270" y="520" font-family="sans-serif" font-size="16" fill="#DFC178" text-anchor="middle">${signature}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function createSampleOutfitSvg(title, bodyType) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="600" viewBox="0 0 420 600">
+        <rect width="420" height="600" fill="#FAF7F0"/>
+        <rect x="14" y="14" width="392" height="572" rx="16" fill="#FFFDF9" stroke="#DFC178" stroke-width="3"/>
+        <rect x="26" y="26" width="368" height="120" rx="12" fill="#D92B2B"/>
+        <text x="210" y="82" font-family="serif" font-size="30" fill="#F3E3B5" text-anchor="middle" font-weight="bold">${title}</text>
+        <text x="210" y="118" font-family="sans-serif" font-size="15" fill="#FFFDF9" text-anchor="middle">立绘预览 · ${bodyType}</text>
+        <circle cx="210" cy="310" r="88" fill="#FDECEC" stroke="#D92B2B" stroke-width="2"/>
+        <text x="210" y="322" font-family="serif" font-size="36" fill="#D92B2B" text-anchor="middle" font-weight="bold">${bodyType}</text>
+        <text x="210" y="535" font-family="sans-serif" font-size="13" fill="#78685A" text-anchor="middle">${title}（${bodyType}）.jpg</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    let profileConfig = {
+      mainTitle: DEFAULT_MAIN_TITLE,
+      subTitle: DEFAULT_SUB_TITLE,
+      avatarImg: createReferenceAvatarDataUrl(),
+      isCustomAvatar: false
+    };
+
+    let characters = [
+      { id: 'char-yuzhechuan', name: '鱼泽川', bodyType: '正太' },
+      { id: 'char-lujibai', name: '陆纪白', bodyType: '成男' }
+    ];
+
+    let activeCharacterId = 'ALL';
+
+    let namecards = [];
+    let currentOotdCardId = null;
+    let ootdCarouselTimer = null;
+    let lastOotdSlideDir = 'next';
+
+    let outfits = [];
+    let currentMainCategoryFilter = 'ALL';
+    let currentSubCategoryFilter = 'ALL';
+    let selectedBodyFilters = {
+      chengnan: true,
+      zhengtai: true,
+      chengnv: true,
+      luoli: true
+    };
+    let sortAscending = true;
+    let displayViewMode = 'table';
+
+    // 录入表单四体型原色与偏色暂存
+    let manualTempPhotos = {
+      chengnan: null,
+      chengnanVariant: null,
+      zhengtai: null,
+      zhengtaiVariant: null,
+      chengnv: null,
+      chengnvVariant: null,
+      luoli: null,
+      luoliVariant: null
+    };
+
+    // 头像裁剪器状态
+    let modalTempAvatarUrl = '';
+    let modalTempIsCustomAvatar = false;
+    let cropperState = {
+      img: null,
+      baseScale: 1,
+      scale: 1,
+      offsetX: 0,
+      offsetY: 0,
+      dragging: false,
+      startX: 0,
+      startY: 0
+    };
+
+    // 名片库裁剪器状态
+    let namecardCropperState = {
+      targetIndex: -1,
+      img: null,
+      scale: 1,
+      offsetX: 0,
+      offsetY: 0,
+      dragging: false,
+      startX: 0,
+      startY: 0
+    };
+
+    // 编辑模态框中的四体型临时偏色图
+    let editModalTempVariants = {
+      chengnan: null,
+      zhengtai: null,
+      chengnv: null,
+      luoli: null
+    };
+
+    // 大图灯箱状态
+    let lightboxContext = {
+      mode: 'single',
+      outfitId: null,
+      bodyType: null,
+      pages: [],
+      pageIndex: 0
+    };
+
+    // =========================================================
+    // 4. 初始化加载与数据迁移
+    // =========================================================
+    async function initAppData() {
+      await openArchiveDB();
+
+      const savedProfile = await storageGet('profileConfig');
+      if (savedProfile) {
+        const useCustom = Boolean(savedProfile.isCustomAvatar && savedProfile.avatarImg);
+        profileConfig = {
+          mainTitle: savedProfile.mainTitle || DEFAULT_MAIN_TITLE,
+          subTitle: savedProfile.subTitle || DEFAULT_SUB_TITLE,
+          avatarImg: useCustom ? savedProfile.avatarImg : createReferenceAvatarDataUrl(),
+          isCustomAvatar: useCustom
+        };
+      }
+      renderProfileHeader();
+
+      const savedChars = await storageGet('characters');
+      if (Array.isArray(savedChars) && savedChars.length > 0) {
+        characters = savedChars;
+      }
+
+      const savedCards = await storageGet('namecards');
+      if (Array.isArray(savedCards) && savedCards.length > 0) {
+        namecards = savedCards;
+      } else {
+        namecards = [
+          {
+            id: 'card-1',
+            charName: '鱼泽川',
+            sect: '明教',
+            signature: '白沙大漠玉笛吹，一去三生渐忘谁',
+            img: createSampleNamecardSvg('鱼泽川', '明教', '白沙大漠玉笛吹，一去三生渐忘谁', '#8F1919')
+          },
+          {
+            id: 'card-2',
+            charName: '陆纪白',
+            sect: '明教',
+            signature: '（掉毛）（掉毛）（掉毛）',
+            img: createSampleNamecardSvg('陆纪白', '明教', '（掉毛）（掉毛）（掉毛）', '#A62121')
+          }
+        ];
+      }
+
+      const savedOutfits = await storageGet('outfits');
+      if (Array.isArray(savedOutfits)) {
+        outfits = savedOutfits.map(o => {
+          let sub = o.subCategory || o.category || '商城成衣';
+          if (sub === '外装') sub = '外装礼盒';
+          if (sub === '同人外装') sub = '同人嘉年华';
+          const main = o.mainCategory || inferMainCategoryFromSub(sub);
+          const cnVar = o.chengnanVariantImg !== undefined
+            ? o.chengnanVariantImg
+            : (o.chengnanImg ? (o.variantImage || null) : null);
+          const ztVar = o.zhengtaiVariantImg !== undefined
+            ? o.zhengtaiVariantImg
+            : (o.zhengtaiImg && !o.chengnanImg ? (o.variantImage || null) : null);
+          const legacyReview = o.review || '';
+          return {
+            ...o,
+            mainCategory: main,
+            subCategory: sub,
+            category: sub,
+            alias: o.alias || '',
+            chengnanImg: o.chengnanImg || null,
+            zhengtaiImg: o.zhengtaiImg || null,
+            chengnvImg: o.chengnvImg || null,
+            luoliImg: o.luoliImg || null,
+            chengnanVariantImg: cnVar,
+            zhengtaiVariantImg: ztVar,
+            chengnvVariantImg: o.chengnvVariantImg || null,
+            luoliVariantImg: o.luoliVariantImg || null,
+            chengnanReview: o.chengnanReview !== undefined ? o.chengnanReview : (o.chengnanImg ? legacyReview : ''),
+            zhengtaiReview: o.zhengtaiReview !== undefined ? o.zhengtaiReview : (o.zhengtaiImg ? legacyReview : ''),
+            chengnvReview: o.chengnvReview || '',
+            luoliReview: o.luoliReview || '',
+            characterPurchase: o.characterPurchase || {}
+          };
+        });
+      } else {
+        outfits = [
+          {
+            id: 'demo-out-1',
+            name: '绒雪狸梦',
+            alias: '拼好盒',
+            date: '2026-08-27',
+            mainCategory: '成衣',
+            subCategory: '同人嘉年华',
+            category: '同人嘉年华',
+            price: '28000通宝',
+            characterIds: ['char-yuzhechuan', 'char-lujibai'],
+            characterPurchase: {
+              'char-yuzhechuan': { channel: '商城在架购入', purchasePrice: '', variantName: '' },
+              'char-lujibai': { channel: '万宝楼购入', purchasePrice: '320', variantName: '月白偏色' }
+            },
+            chengnanImg: createSampleOutfitSvg('绒雪狸梦', '成男'),
+            chengnanVariantImg: createSampleOutfitSvg('绒雪狸梦·月白偏色', '成男偏色'),
+            chengnanReview: '分体型投票是世界上最伟大的发明',
+            zhengtaiImg: createSampleOutfitSvg('绒雪狸梦', '正太'),
+            zhengtaiVariantImg: null,
+            zhengtaiReview: '分体型投票是世界上最伟大的发明',
+            chengnvImg: null,
+            chengnvVariantImg: null,
+            chengnvReview: '',
+            luoliImg: null,
+            luoliVariantImg: null,
+            luoliReview: '',
+            isDemo: true
+          }
+        ];
+      }
+    }
+
+    function sanitizeName(raw) {
+      return (raw || '').trim()
+        .replace(/[【】\[\]「」《》]/g, '')
+        .replace(/礼盒$/g, '')
+        .replace(/[\\/:*?"<>|]/g, '_')
+        .trim() || '未命名外观';
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      const colorCls = type === 'error'
+        ? 'bg-crimson-deep text-white border-champagne-light'
+        : 'bg-rice-card text-crimson border-champagne';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border-2 shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2 transition-all duration-300 ${colorCls}`;
+      el.innerHTML = `<span>✦</span><span>${msg}</span>`;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    // =========================================================
+    // 5. 标题与自定义头像编辑 + 交互式图片裁剪器
+    // =========================================================
+    function renderProfileHeader() {
+      document.title = profileConfig.mainTitle;
+      document.getElementById('site-main-title').textContent = profileConfig.mainTitle;
+      document.getElementById('site-sub-title').textContent = profileConfig.subTitle;
+      document.getElementById('header-avatar-img').src = profileConfig.avatarImg;
+      const footerRef = document.getElementById('footer-brand-title');
+      if (footerRef) footerRef.textContent = profileConfig.mainTitle;
+    }
+
+    function openHeaderEditModal() {
+      document.getElementById('modal-main-title-input').value = profileConfig.mainTitle;
+      document.getElementById('modal-sub-title-input').value = profileConfig.subTitle;
+      modalTempAvatarUrl = profileConfig.avatarImg;
+      modalTempIsCustomAvatar = Boolean(profileConfig.isCustomAvatar);
+      document.getElementById('modal-avatar-preview').src = modalTempAvatarUrl;
+      document.getElementById('avatar-cropper-workspace').classList.add('hidden');
+      const modal = document.getElementById('header-edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeHeaderEditModal() {
+      const modal = document.getElementById('header-edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function resetModalAvatarToDefault() {
+      modalTempAvatarUrl = createReferenceAvatarDataUrl();
+      modalTempIsCustomAvatar = false;
+      document.getElementById('modal-avatar-preview').src = modalTempAvatarUrl;
+      document.getElementById('avatar-cropper-workspace').classList.add('hidden');
+      showToast('已恢复默认头像，点击“保存全部设置”生效', 'info');
+    }
+
+    function handleAvatarFileForCrop(e) {
+      const file = e.target.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.getElementById('avatar-crop-canvas');
+          const containScale = Math.min(canvas.width / img.width, canvas.height / img.height);
+          cropperState = {
+            img,
+            baseScale: containScale,
+            scale: containScale,
+            offsetX: (canvas.width - img.width * containScale) / 2,
+            offsetY: (canvas.height - img.height * containScale) / 2,
+            dragging: false,
+            startX: 0,
+            startY: 0
+          };
+          const slider = document.getElementById('avatar-crop-zoom');
+          slider.min = (containScale * 0.5).toFixed(3);
+          slider.max = (containScale * 4.0).toFixed(3);
+          slider.step = (containScale * 0.02).toFixed(4);
+          slider.value = containScale.toFixed(3);
+          document.getElementById('crop-zoom-label').textContent = '1.00x';
+          document.getElementById('avatar-cropper-workspace').classList.remove('hidden');
+          drawAvatarCropCanvas();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function drawAvatarCropCanvas() {
+      const canvas = document.getElementById('avatar-crop-canvas');
+      if (!canvas || !cropperState.img) return;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#CD2725';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const w = cropperState.img.width * cropperState.scale;
+      const h = cropperState.img.height * cropperState.scale;
+      ctx.drawImage(cropperState.img, cropperState.offsetX, cropperState.offsetY, w, h);
+    }
+
+    function updateAvatarCropZoom(val) {
+      if (!cropperState.img) return;
+      const canvas = document.getElementById('avatar-crop-canvas');
+      const newScale = parseFloat(val);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const ratio = newScale / cropperState.scale;
+      cropperState.offsetX = cx - (cx - cropperState.offsetX) * ratio;
+      cropperState.offsetY = cy - (cy - cropperState.offsetY) * ratio;
+      cropperState.scale = newScale;
+      const base = cropperState.baseScale || Math.min(canvas.width / cropperState.img.width, canvas.height / cropperState.img.height);
+      document.getElementById('crop-zoom-label').textContent = (newScale / base).toFixed(2) + 'x';
+      drawAvatarCropCanvas();
+    }
+
+    function bindAvatarCropCanvasEvents() {
+      const canvas = document.getElementById('avatar-crop-canvas');
+      if (!canvas) return;
+      const startDrag = (clientX, clientY) => {
+        if (!cropperState.img) return;
+        cropperState.dragging = true;
+        cropperState.startX = clientX - cropperState.offsetX;
+        cropperState.startY = clientY - cropperState.offsetY;
+      };
+      const moveDrag = (clientX, clientY) => {
+        if (!cropperState.dragging) return;
+        cropperState.offsetX = clientX - cropperState.startX;
+        cropperState.offsetY = clientY - cropperState.startY;
+        drawAvatarCropCanvas();
+      };
+      const endDrag = () => { cropperState.dragging = false; };
+
+      canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+
+      canvas.addEventListener('touchstart', e => {
+        if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvas.addEventListener('touchmove', e => {
+        if (cropperState.dragging && e.touches[0]) {
+          e.preventDefault();
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      canvas.addEventListener('touchend', endDrag);
+    }
+
+    function applyCroppedAvatar() {
+      const canvas = document.getElementById('avatar-crop-canvas');
+      modalTempAvatarUrl = canvas.toDataURL('image/png');
+      modalTempIsCustomAvatar = true;
+      document.getElementById('modal-avatar-preview').src = modalTempAvatarUrl;
+      document.getElementById('avatar-cropper-workspace').classList.add('hidden');
+      showToast('已生成裁剪后的新头像，点击“保存全部设置”生效！', 'success');
+    }
+
+    async function saveHeaderEditModal() {
+      const m = document.getElementById('modal-main-title-input').value.trim();
+      const s = document.getElementById('modal-sub-title-input').value.trim();
+      profileConfig.mainTitle = m || DEFAULT_MAIN_TITLE;
+      profileConfig.subTitle = s || DEFAULT_SUB_TITLE;
+      profileConfig.avatarImg = modalTempAvatarUrl || createReferenceAvatarDataUrl();
+      profileConfig.isCustomAvatar = modalTempIsCustomAvatar;
+      await storageSet('profileConfig', profileConfig);
+      renderProfileHeader();
+      closeHeaderEditModal();
+      showToast('头像与标题设置已保存！', 'success');
+    }
+
+    // =========================================================
+    // 6. 「今日OOTD」三张层叠轮播舞台 + 角色衣橱联动 + 二级名片管理与裁剪页
+    // =========================================================
+    function getMatchedNamecardsForActiveScope() {
+      if (activeCharacterId === 'ALL') {
+        return namecards;
+      }
+      const activeChar = characters.find(c => c.id === activeCharacterId);
+      if (!activeChar) return namecards;
+      return namecards.filter(card => (card.charName || '').trim() === activeChar.name.trim());
+    }
+
+    function renderTodayOotdStage(animateDir = null) {
+      const pool = getMatchedNamecardsForActiveScope();
+      const badge = document.getElementById('ootd-pool-badge');
+      const hint = document.getElementById('ootd-linkage-hint');
+      const counter = document.getElementById('ootd-pool-counter');
+      const imgEl = document.getElementById('ootd-stage-img');
+      const charSectEl = document.getElementById('ootd-card-char-sect');
+      const sigEl = document.getElementById('ootd-card-signature');
+      const centerBox = document.getElementById('ootd-center-card-box');
+      const prevBox = document.getElementById('ootd-prev-card-box');
+      const nextBox = document.getElementById('ootd-next-card-box');
+
+      if (activeCharacterId === 'ALL') {
+        badge.textContent = '全部名片轮播';
+        hint.textContent = '当前未选定角色衣橱，在全部名片中轮播';
+      } else {
+        const ch = characters.find(c => c.id === activeCharacterId);
+        badge.textContent = `${ch ? ch.name : ''}专属名片轮播`;
+        hint.textContent = `已联动「${ch ? ch.name : ''}专属衣橱」，仅轮播角色姓名匹配的名片`;
+      }
+
+      if (pool.length === 0) {
+        counter.textContent = '0/0';
+        charSectEl.textContent = '暂无匹配角色名片';
+        sigEl.textContent = '请点击右上角“管理名片库与信息”添加该角色名片。';
+        imgEl.src = DEFAULT_AVATAR_URL;
+        prevBox.classList.add('hidden');
+        nextBox.classList.add('hidden');
+        clearInterval(ootdCarouselTimer);
+        return;
+      }
+
+      let idx = pool.findIndex(c => c.id === currentOotdCardId);
+      if (idx === -1) {
+        idx = 0;
+        currentOotdCardId = pool[0].id;
+      }
+
+      const activeCard = pool[idx];
+      counter.textContent = `${idx + 1}/${pool.length}`;
+      imgEl.src = activeCard.img;
+      charSectEl.textContent = `${activeCard.charName || '未命名角色'} · ${activeCard.sect || '江湖'}`;
+      sigEl.textContent = activeCard.signature || '江湖路远，衣袂生风。';
+
+      if (pool.length >= 2) {
+        const prevIdx = (idx - 1 + pool.length) % pool.length;
+        const nextIdx = (idx + 1) % pool.length;
+        document.getElementById('ootd-prev-img').src = pool[prevIdx].img;
+        document.getElementById('ootd-next-img').src = pool[nextIdx].img;
+        prevBox.classList.remove('hidden');
+        nextBox.classList.remove('hidden');
+      } else {
+        prevBox.classList.add('hidden');
+        nextBox.classList.add('hidden');
+      }
+
+      if (animateDir && centerBox) {
+        centerBox.classList.remove('anim-slide-next', 'anim-slide-prev');
+        void centerBox.offsetWidth;
+        centerBox.classList.add(animateDir === 'prev' ? 'anim-slide-prev' : 'anim-slide-next');
+      }
+
+      restartOotdCarousel(pool);
+    }
+
+    function restartOotdCarousel(pool) {
+      if (ootdCarouselTimer) {
+        clearInterval(ootdCarouselTimer);
+        ootdCarouselTimer = null;
+      }
+      if (pool && pool.length > 1) {
+        ootdCarouselTimer = setInterval(() => {
+          stepOotdCard(1);
+        }, 6500);
+      }
+    }
+
+    function stepOotdCard(delta) {
+      const pool = getMatchedNamecardsForActiveScope();
+      if (pool.length <= 1) return;
+      const curIdx = pool.findIndex(c => c.id === currentOotdCardId);
+      const nextIdx = (curIdx + delta + pool.length) % pool.length;
+      currentOotdCardId = pool[nextIdx].id;
+      lastOotdSlideDir = delta < 0 ? 'prev' : 'next';
+      renderTodayOotdStage(lastOotdSlideDir);
+    }
+
+    function openCurrentOotdLightbox() {
+      const pool = getMatchedNamecardsForActiveScope();
+      const card = pool.find(c => c.id === currentOotdCardId) || pool[0];
+      if (!card) return;
+      openPhotoLightbox(card.img, `${card.charName} · ${card.sect}`, card.signature || '');
+    }
+
+    // 二级页面：名片库管理、信息编辑与名片裁剪器
+    function openNamecardManagerModal() {
+      closeNamecardCropper();
+      renderNamecardManagerList();
+      const modal = document.getElementById('namecard-manager-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeNamecardManagerModal() {
+      closeNamecardCropper();
+      const modal = document.getElementById('namecard-manager-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderNamecardManagerList() {
+      const listEl = document.getElementById('manager-cards-list');
+      document.getElementById('manager-card-count').textContent = `共 ${namecards.length} 张名片`;
+
+      if (namecards.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-10 text-sm text-stone-600">暂无名片，请点击上方“+ 上传并裁剪新名片”。</div>`;
+        return;
+      }
+
+      listEl.innerHTML = namecards.map((card, i) => `
+        <div class="p-4 rounded-2xl bg-rice-card border border-champagne flex flex-col sm:flex-row gap-4 items-start shadow-xs">
+          <div class="relative group shrink-0">
+            <img src="${card.img}" alt="名片预览" class="w-24 h-36 object-cover rounded-xl border-2 border-champagne" />
+            <label title="点击更换图片并进行裁剪"
+              class="absolute inset-0 rounded-xl bg-black/60 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center text-center p-1.5 text-champagne-light text-[11px] font-bold cursor-pointer">
+              <span>更换并裁剪</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleNamecardUploadForCrop(event, ${i})" />
+            </label>
+          </div>
+
+          <div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-crimson mb-1">左上角：角色姓名</label>
+              <input type="text" value="${escapeAttr(card.charName || '')}" oninput="namecards[${i}].charName = this.value" placeholder="如：鱼泽川"
+                class="w-full px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-stone-900 font-bold outline-none" />
+            </div>
+            <div>
+              <label class="block font-bold text-crimson mb-1">左上角：门派</label>
+              <input type="text" value="${escapeAttr(card.sect || '')}" oninput="namecards[${i}].sect = this.value" placeholder="如：明教"
+                class="w-full px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-stone-900 font-bold outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-stone-800 mb-1">左下角：个性签名</label>
+              <input type="text" value="${escapeAttr(card.signature || '')}" oninput="namecards[${i}].signature = this.value" placeholder="输入名片签名..."
+                class="w-full px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-stone-800 outline-none" />
+            </div>
+          </div>
+          <div class="flex sm:flex-col gap-1.5 shrink-0">
+            <label class="px-2.5 py-1 rounded-lg bg-crimson/10 hover:bg-crimson/20 text-crimson text-xs font-bold cursor-pointer text-center">
+              换图裁剪
+              <input type="file" accept="image/*" class="hidden" onchange="handleNamecardUploadForCrop(event, ${i})" />
+            </label>
+            <button type="button" onclick="currentOotdCardId='${card.id}'; renderTodayOotdStage('next'); showToast('已设为当前展示名片','info')"
+              class="px-2.5 py-1 rounded-lg bg-champagne/30 hover:bg-champagne/50 text-stone-900 text-xs font-bold cursor-pointer">
+              设为主展
+            </button>
+            <button type="button" onclick="deleteNamecardItem(${i})"
+              class="px-2.5 py-1 rounded-lg bg-stone-200/70 hover:bg-crimson/20 text-stone-700 hover:text-crimson text-xs font-bold cursor-pointer">
+              删除
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleNamecardUploadForCrop(e, targetIndex) {
+      const file = e.target.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      loadFileIntoNamecardCropper(file, targetIndex);
+      e.target.value = '';
+    }
+
+    function handleNamecardReselectFile(e) {
+      const file = e.target.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      loadFileIntoNamecardCropper(file, namecardCropperState.targetIndex);
+      e.target.value = '';
+    }
+
+    function loadFileIntoNamecardCropper(file, targetIndex) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.getElementById('namecard-crop-canvas');
+          const fitScale = Math.max(canvas.width / img.width, canvas.height / img.height);
+          namecardCropperState = {
+            targetIndex,
+            img,
+            scale: fitScale,
+            offsetX: (canvas.width - img.width * fitScale) / 2,
+            offsetY: (canvas.height - img.height * fitScale) / 2,
+            dragging: false,
+            startX: 0,
+            startY: 0
+          };
+          const slider = document.getElementById('namecard-crop-zoom');
+          slider.min = (fitScale * 0.6).toFixed(2);
+          slider.max = (fitScale * 3.5).toFixed(2);
+          slider.value = fitScale.toFixed(2);
+          document.getElementById('namecard-crop-zoom-label').textContent = '1.00x';
+          document.getElementById('namecard-crop-title').textContent = targetIndex >= 0
+            ? `正在替换并裁剪第 ${targetIndex + 1} 张名片（拖拽调整构图，比例 9:14）`
+            : '正在裁剪新上传名片（拖拽调整构图，比例 9:14）';
+          document.getElementById('namecard-cropper-workspace').classList.remove('hidden');
+          drawNamecardCropCanvas();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function drawNamecardCropCanvas() {
+      const canvas = document.getElementById('namecard-crop-canvas');
+      if (!canvas || !namecardCropperState.img) return;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#1c1917';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const w = namecardCropperState.img.width * namecardCropperState.scale;
+      const h = namecardCropperState.img.height * namecardCropperState.scale;
+      ctx.drawImage(namecardCropperState.img, namecardCropperState.offsetX, namecardCropperState.offsetY, w, h);
+    }
+
+    function updateNamecardCropZoom(val) {
+      if (!namecardCropperState.img) return;
+      const canvas = document.getElementById('namecard-crop-canvas');
+      const newScale = parseFloat(val);
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const ratio = newScale / namecardCropperState.scale;
+      namecardCropperState.offsetX = cx - (cx - namecardCropperState.offsetX) * ratio;
+      namecardCropperState.offsetY = cy - (cy - namecardCropperState.offsetY) * ratio;
+      namecardCropperState.scale = newScale;
+      const baseScale = Math.max(canvas.width / namecardCropperState.img.width, canvas.height / namecardCropperState.img.height);
+      document.getElementById('namecard-crop-zoom-label').textContent = (newScale / baseScale).toFixed(2) + 'x';
+      drawNamecardCropCanvas();
+    }
+
+    function bindNamecardCropCanvasEvents() {
+      const canvas = document.getElementById('namecard-crop-canvas');
+      if (!canvas) return;
+      const startDrag = (clientX, clientY) => {
+        if (!namecardCropperState.img) return;
+        namecardCropperState.dragging = true;
+        namecardCropperState.startX = clientX - namecardCropperState.offsetX;
+        namecardCropperState.startY = clientY - namecardCropperState.offsetY;
+      };
+      const moveDrag = (clientX, clientY) => {
+        if (!namecardCropperState.dragging) return;
+        namecardCropperState.offsetX = clientX - namecardCropperState.startX;
+        namecardCropperState.offsetY = clientY - namecardCropperState.startY;
+        drawNamecardCropCanvas();
+      };
+      const endDrag = () => { namecardCropperState.dragging = false; };
+
+      canvas.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+
+      canvas.addEventListener('touchstart', e => {
+        if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvas.addEventListener('touchmove', e => {
+        if (namecardCropperState.dragging && e.touches[0]) {
+          e.preventDefault();
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      canvas.addEventListener('touchend', endDrag);
+    }
+
+    function closeNamecardCropper() {
+      const ws = document.getElementById('namecard-cropper-workspace');
+      if (ws) ws.classList.add('hidden');
+      namecardCropperState.img = null;
+    }
+
+    async function applyCroppedNamecard() {
+      const canvas = document.getElementById('namecard-crop-canvas');
+      const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const tIdx = namecardCropperState.targetIndex;
+
+      if (tIdx >= 0 && namecards[tIdx]) {
+        namecards[tIdx].img = croppedDataUrl;
+        showToast('已更新并裁剪该名片图片！', 'success');
+      } else {
+        const defaultChar = activeCharacterId !== 'ALL'
+          ? (characters.find(c => c.id === activeCharacterId)?.name || '鱼泽川')
+          : '鱼泽川';
+        const newCard = {
+          id: 'card-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          charName: defaultChar,
+          sect: '明教',
+          signature: '圣火长明，风华绝代。',
+          img: croppedDataUrl
+        };
+        namecards.push(newCard);
+        currentOotdCardId = newCard.id;
+        showToast('已新增裁剪后的名片！', 'success');
+      }
+
+      await storageSet('namecards', namecards);
+      closeNamecardCropper();
+      renderNamecardManagerList();
+      renderTodayOotdStage('next');
+    }
+
+    async function deleteNamecardItem(index) {
+      namecards.splice(index, 1);
+      await storageSet('namecards', namecards);
+      renderNamecardManagerList();
+      renderTodayOotdStage();
+    }
+
+    async function saveNamecardEditsAndClose() {
+      await storageSet('namecards', namecards);
+      renderTodayOotdStage();
+      closeNamecardManagerModal();
+      showToast('名片信息已保存并同步至今日OOTD！', 'success');
+    }
+
+    // =========================================================
+    // 7. 角色衣橱系统 & 「角色管理」弹窗（支持四体型）
+    // =========================================================
+    function renderCharacterWardrobeTabs() {
+      const wrap = document.getElementById('character-wardrobe-tabs');
+      const filterSelect = document.getElementById('filter-character-wardrobe-select');
+      const allActive = activeCharacterId === 'ALL';
+
+      const allBtnHtml = `
+        <button type="button" onclick="selectCharacterWardrobe('ALL')"
+          class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${allActive
+            ? 'bg-crimson text-rice-card shadow-sm'
+            : 'bg-rice text-stone-800 border border-champagne hover:bg-rice-warm'}">
+          全部外观总览 (${outfits.length})
+        </button>
+      `;
+
+      const charBtnsHtml = characters.map(ch => {
+        const isSel = activeCharacterId === ch.id;
+        const count = outfits.filter(o => (o.characterIds || []).includes(ch.id)).length;
+        return `
+          <button type="button" onclick="selectCharacterWardrobe('${ch.id}')"
+            class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${isSel
+              ? 'border-crimson bg-crimson text-rice-card shadow-sm'
+              : 'border-champagne bg-rice text-stone-800 hover:bg-rice-warm'}">
+            ${ch.name} · <span class="${isSel ? 'text-champagne-light' : 'text-crimson'}">${ch.bodyType}</span> (${count})
+          </button>
+        `;
+      }).join('');
+
+      wrap.innerHTML = allBtnHtml + charBtnsHtml;
+
+      filterSelect.innerHTML = `
+        <option value="ALL" ${allActive ? 'selected' : ''}>外观总览</option>
+        ${characters.map(ch => `
+          <option value="${ch.id}" ${activeCharacterId === ch.id ? 'selected' : ''}>${ch.name}专属衣橱（${ch.bodyType}）</option>
+        `).join('')}
+      `;
+
+      renderManualCharacterCheckboxes();
+    }
+
+    function openCharacterManagerModal() {
+      renderCharacterManagerList();
+      const modal = document.getElementById('character-manager-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCharacterManagerModal() {
+      const modal = document.getElementById('character-manager-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderCharacterManagerList() {
+      const listEl = document.getElementById('character-manager-list');
+      listEl.innerHTML = characters.map((ch, idx) => {
+        const outfitCount = outfits.filter(o => (o.characterIds || []).includes(ch.id)).length;
+        return `
+          <div class="p-3.5 rounded-2xl bg-rice-card border border-champagne flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+            <div class="flex-1 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+              <div class="sm:col-span-6">
+                <label class="block text-[11px] font-bold text-stone-600 mb-0.5">角色姓名</label>
+                <input type="text" value="${escapeAttr(ch.name)}" oninput="characters[${idx}].name = this.value"
+                  class="w-full px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-xs sm:text-sm font-bold text-stone-900 outline-none" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-bold text-stone-600 mb-0.5">设定体型</label>
+                <select onchange="characters[${idx}].bodyType = this.value"
+                  class="w-full px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-xs sm:text-sm font-bold text-crimson outline-none">
+                  ${BODY_TYPES.map(bt => `<option value="${bt.label}" ${ch.bodyType === bt.label ? 'selected' : ''}>${bt.label}</option>`).join('')}
+                </select>
+              </div>
+              <div class="sm:col-span-2 text-center">
+                <span class="text-[11px] text-stone-500 block">已关联</span>
+                <span class="text-xs font-bold text-crimson">${outfitCount} 件</span>
+              </div>
+            </div>
+            <div class="shrink-0 flex justify-end">
+              ${characters.length > 1 ? `
+                <button type="button" onclick="removeCharacterWardrobe('${ch.id}')"
+                  class="px-3 py-1.5 rounded-xl bg-crimson/10 hover:bg-crimson/20 text-crimson text-xs font-bold cursor-pointer">
+                  删除角色
+                </button>
+              ` : `<span class="text-[11px] text-stone-400 px-2">默认保留</span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function saveCharacterEditsAndClose() {
+      characters = characters.map(c => ({
+        ...c,
+        name: (c.name || '').trim() || '未命名角色'
+      }));
+      await storageSet('characters', characters);
+      syncBodyFilterVisibility();
+      renderCharacterWardrobeTabs();
+      renderOutfitArchive();
+      updateScopeStats();
+      renderTodayOotdStage();
+      closeCharacterManagerModal();
+      showToast('角色信息已保存更新！', 'success');
+    }
+
+    function renderManualCharacterCheckboxes() {
+      const box = document.getElementById('manual-character-checkboxes');
+      box.innerHTML = characters.map(ch => {
+        const defaultChecked = activeCharacterId === ch.id;
+        return `
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-champagne-warm cursor-pointer select-none">
+            <input type="checkbox" name="manualCharPick" value="${ch.id}" ${defaultChecked ? 'checked' : ''} class="w-3.5 h-3.5 accent-crimson cursor-pointer" />
+            <span>${ch.name}（${ch.bodyType}）</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    async function handleCreateCharacter(e) {
+      e.preventDefault();
+      const nameVal = document.getElementById('new-char-name').value.trim();
+      const bodyVal = document.getElementById('new-char-body').value;
+      if (!nameVal) return;
+
+      const newChar = {
+        id: 'char-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        name: nameVal,
+        bodyType: bodyVal
+      };
+      characters.push(newChar);
+      await storageSet('characters', characters);
+      document.getElementById('new-char-name').value = '';
+      renderCharacterWardrobeTabs();
+      renderCharacterManagerList();
+      showToast(`已创建角色衣橱「${nameVal} · ${bodyVal}」`, 'success');
+    }
+
+    async function removeCharacterWardrobe(charId) {
+      characters = characters.filter(c => c.id !== charId);
+      if (activeCharacterId === charId) activeCharacterId = 'ALL';
+      await storageSet('characters', characters);
+      syncBodyFilterVisibility();
+      renderCharacterWardrobeTabs();
+      renderCharacterManagerList();
+      renderOutfitArchive();
+      updateScopeStats();
+      renderTodayOotdStage();
+      showToast('已删除该角色衣橱', 'info');
+    }
+
+    function selectCharacterWardrobe(charId) {
+      activeCharacterId = charId;
+      currentOotdCardId = null;
+      syncBodyFilterVisibility();
+      renderCharacterWardrobeTabs();
+      renderOutfitArchive();
+      updateScopeStats();
+      renderTodayOotdStage();
+    }
+
+    function syncBodyFilterVisibility() {
+      const multiBar = document.getElementById('body-type-multiselect-bar');
+      const lockedBadge = document.getElementById('body-type-locked-badge');
+      if (activeCharacterId === 'ALL') {
+        multiBar.classList.remove('hidden');
+        lockedBadge.classList.add('hidden');
+      } else {
+        const ch = characters.find(c => c.id === activeCharacterId);
+        multiBar.classList.add('hidden');
+        lockedBadge.classList.remove('hidden');
+        lockedBadge.textContent = `当前角色体型：${ch ? ch.bodyType : ''}`;
+      }
+    }
+
+    function handleBodyFilterChange(changedBody) {
+      const nextState = {};
+      BODY_TYPES.forEach(bt => {
+        nextState[bt.key] = document.getElementById(`filter-body-${bt.key}`).checked;
+      });
+      if (!Object.values(nextState).some(Boolean)) {
+        document.getElementById(`filter-body-${changedBody}`).checked = true;
+        showToast('请至少保留一个展示体型', 'info');
+        return;
+      }
+      selectedBodyFilters = nextState;
+      const allEl = document.getElementById('filter-body-all');
+      if (allEl) {
+        allEl.checked = BODY_TYPES.every(bt => selectedBodyFilters[bt.key]);
+      }
+      renderOutfitArchive();
+    }
+
+    function handleSelectAllBodyFilters(checked) {
+      if (!checked) {
+        const allEl = document.getElementById('filter-body-all');
+        if (allEl) allEl.checked = true;
+        showToast('请至少保留一个展示体型', 'info');
+        return;
+      }
+      BODY_TYPES.forEach(bt => {
+        selectedBodyFilters[bt.key] = true;
+        const cb = document.getElementById(`filter-body-${bt.key}`);
+        if (cb) cb.checked = true;
+      });
+      renderOutfitArchive();
+    }
+
+    // =========================================================
+    // 8. 手动录入外观逻辑（动态渲染四体型原色 + 偏色上传卡）
+    // =========================================================
+    function renderManualFourBodyUploadCards() {
+      const container = document.getElementById('manual-four-body-upload-grid');
+      if (!container) return;
+      container.innerHTML = BODY_TYPES.map(bt => {
+        const varSlot = `${bt.key}Variant`;
+        return `
+          <div class="p-3.5 rounded-2xl border-2 border-champagne bg-rice/75 space-y-3">
+            <div class="flex items-center justify-between border-b border-champagne/60 pb-2">
+              <span class="text-xs font-bold text-crimson">${bt.label}立绘归档（原色 + ${bt.label}偏色）</span>
+              <span id="manual-hint-${bt.key}" class="text-[11px] text-stone-600 truncate">导出：外观名称（${bt.label}）.jpg</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- 原色 -->
+              <div id="manual-drop-${bt.key}"
+                ondragover="handleDragOver(event, 'manual-drop-${bt.key}')"
+                ondragleave="handleDragLeave(event, 'manual-drop-${bt.key}')"
+                ondrop="handleManualDrop(event, '${bt.key}')"
+                class="p-2.5 rounded-xl border-2 border-dashed border-champagne-warm bg-white/80 hover:bg-white transition flex items-center gap-2.5">
+                <div id="manual-preview-${bt.key}" class="w-14 h-20 rounded-lg bg-crimson/10 border border-champagne flex items-center justify-center overflow-hidden shrink-0 text-[11px] font-bold text-crimson text-center">
+                  ${bt.label}<br/>原色
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-bold text-crimson">${bt.label}原色</span>
+                    <button type="button" id="manual-clear-${bt.key}" onclick="clearManualImage('${bt.key}')" class="hidden text-[11px] text-crimson underline cursor-pointer">移除</button>
+                  </div>
+                  <p class="text-[10px] text-stone-500 mt-0.5">支持拖拽图片</p>
+                  <label class="mt-1.5 inline-block px-2.5 py-1 rounded-lg bg-crimson hover:bg-crimson-bright text-rice-card text-[11px] font-bold cursor-pointer transition">
+                    选择图片
+                    <input type="file" id="manual-file-${bt.key}" accept="image/*" class="hidden" onchange="handleManualFileSelect(event, '${bt.key}')" />
+                  </label>
+                </div>
+              </div>
+
+              <!-- 偏色（非必填，支持拖拽） -->
+              <div id="manual-drop-${varSlot}"
+                ondragover="handleDragOver(event, 'manual-drop-${varSlot}')"
+                ondragleave="handleDragLeave(event, 'manual-drop-${varSlot}')"
+                ondrop="handleManualDrop(event, '${varSlot}')"
+                class="p-2.5 rounded-xl border-2 border-dashed border-champagne bg-champagne-pale/60 hover:bg-champagne-pale transition flex items-center gap-2.5">
+                <div id="manual-preview-${varSlot}" class="w-14 h-20 rounded-lg bg-white border border-champagne flex items-center justify-center overflow-hidden shrink-0 text-[11px] font-bold text-champagne-warm text-center">
+                  ${bt.label}偏色<br/>(选填)
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-bold text-stone-800">${bt.label}偏色图</span>
+                    <button type="button" id="manual-clear-${varSlot}" onclick="clearManualImage('${varSlot}')" class="hidden text-[11px] text-crimson underline cursor-pointer">移除</button>
+                  </div>
+                  <p class="text-[10px] text-stone-500 mt-0.5">非必填 · 支持拖拽</p>
+                  <label class="mt-1.5 inline-block px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-champagne-light text-[11px] font-bold cursor-pointer transition">
+                    上传偏色
+                    <input type="file" id="manual-file-${varSlot}" accept="image/*" class="hidden" onchange="handleManualFileSelect(event, '${varSlot}')" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function syncManualSubCategoryOptions() {
+      const main = document.getElementById('manual-main-category').value;
+      const subSelect = document.getElementById('manual-sub-category');
+      const subs = CATEGORY_TREE[main] || [];
+      subSelect.innerHTML = subs.map(s => `<option value="${s}" ${s === '同人嘉年华' ? 'selected' : ''}>${s}</option>`).join('');
+    }
+
+    function refreshManualFilenameHint() {
+      const clean = sanitizeName(document.getElementById('manual-name').value || '外观名称');
+      BODY_TYPES.forEach(bt => {
+        const el = document.getElementById(`manual-hint-${bt.key}`);
+        if (el) el.textContent = `导出：${clean}（${bt.label}）.jpg`;
+      });
+    }
+
+    function handleDragOver(e, id) {
+      e.preventDefault();
+      const el = id ? document.getElementById(id) : e.currentTarget;
+      if (el) el.classList.add('dropzone-highlight');
+    }
+
+    function handleDragLeave(e, id) {
+      const el = id ? document.getElementById(id) : e.currentTarget;
+      if (el) el.classList.remove('dropzone-highlight');
+    }
+
+    function handleManualFileSelect(e, slot) {
+      const file = e.target.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => applyManualTempPhoto(slot, ev.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    function handleManualDrop(e, slot) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('dropzone-highlight');
+      const file = e.dataTransfer.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => applyManualTempPhoto(slot, ev.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    function applyManualTempPhoto(slot, dataUrl) {
+      manualTempPhotos[slot] = dataUrl;
+      document.getElementById(`manual-preview-${slot}`).innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover" alt="预览" />`;
+      document.getElementById(`manual-clear-${slot}`).classList.remove('hidden');
+    }
+
+    function clearManualImage(slot) {
+      manualTempPhotos[slot] = null;
+      const inp = document.getElementById(`manual-file-${slot}`);
+      if (inp) inp.value = '';
+      document.getElementById(`manual-clear-${slot}`).classList.add('hidden');
+      const isVar = slot.endsWith('Variant');
+      const baseKey = isVar ? slot.replace('Variant', '') : slot;
+      const bt = getBodyMeta(baseKey);
+      document.getElementById(`manual-preview-${slot}`).innerHTML = isVar
+        ? `${bt.label}偏色<br/>(选填)`
+        : `${bt.label}<br/>原色`;
+    }
+
+    function resetManualForm() {
+      Object.keys(manualTempPhotos).forEach(slot => clearManualImage(slot));
+      setTimeout(() => {
+        syncManualSubCategoryOptions();
+        refreshManualFilenameHint();
+      }, 10);
+    }
+
+    async function handleManualOutfitSubmit(e) {
+      e.preventDefault();
+      const name = sanitizeName(document.getElementById('manual-name').value);
+      const alias = (document.getElementById('manual-alias').value || '').trim();
+      const date = document.getElementById('manual-date').value || '2026-01-01';
+      const mainCategory = document.getElementById('manual-main-category').value;
+      const subCategory = document.getElementById('manual-sub-category').value;
+      const price = document.getElementById('manual-price').value.trim() || '未标注';
+
+      const checkedCharIds = Array.from(document.querySelectorAll('input[name="manualCharPick"]:checked')).map(cb => cb.value);
+      const characterPurchase = {};
+      checkedCharIds.forEach(cid => {
+        characterPurchase[cid] = { channel: '商城在架购入', purchasePrice: '', variantName: '' };
+      });
+
+      outfits.push({
+        id: 'out-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name,
+        alias,
+        date,
+        mainCategory,
+        subCategory,
+        category: subCategory,
+        price,
+        characterIds: checkedCharIds,
+        characterPurchase,
+        chengnanImg: manualTempPhotos.chengnan,
+        chengnanVariantImg: manualTempPhotos.chengnanVariant,
+        chengnanReview: '',
+        zhengtaiImg: manualTempPhotos.zhengtai,
+        zhengtaiVariantImg: manualTempPhotos.zhengtaiVariant,
+        zhengtaiReview: '',
+        chengnvImg: manualTempPhotos.chengnv,
+        chengnvVariantImg: manualTempPhotos.chengnvVariant,
+        chengnvReview: '',
+        luoliImg: manualTempPhotos.luoli,
+        luoliVariantImg: manualTempPhotos.luoliVariant,
+        luoliReview: '',
+        isDemo: false
+      });
+
+      await storageSet('outfits', outfits);
+      e.target.reset();
+      document.getElementById('manual-date').value = date;
+      resetManualForm();
+      renderYearFilterOptions();
+      renderCharacterWardrobeTabs();
+      renderOutfitArchive();
+      updateScopeStats();
+      showToast(`已手动录入「${name}」！`, 'success');
+    }
+
+    async function clearDemoRecords() {
+      outfits = outfits.filter(o => !o.isDemo);
+      await storageSet('outfits', outfits);
+      renderYearFilterOptions();
+      renderCharacterWardrobeTabs();
+      renderOutfitArchive();
+      updateScopeStats();
+      showToast('已清空示例外观数据', 'info');
+    }
+
+    // =========================================================
+    // 9. 列表与画廊渲染（分体型点评、画廊单体型双图并排、角色衣橱详情）
+    // =========================================================
+    function renderYearFilterOptions() {
+      const sel = document.getElementById('filter-year-select');
+      if (!sel) return;
+      const prevVal = sel.value || 'ALL';
+      const years = Array.from(new Set(
+        outfits
+          .map(o => (o.date || '').slice(0, 4))
+          .filter(y => /^\d{4}$/.test(y))
+      )).sort((a, b) => b.localeCompare(a));
+
+      sel.innerHTML = `<option value="ALL">全部年份</option>` + years.map(y =>
+        `<option value="${y}" ${prevVal === y ? 'selected' : ''}>${y}年</option>`
+      ).join('');
+    }
+
+    function setMainCategoryFilter(mainCat) {
+      currentMainCategoryFilter = mainCat;
+      currentSubCategoryFilter = 'ALL';
+      document.querySelectorAll('.main-cat-pill').forEach(btn => {
+        btn.className = btn.dataset.main === mainCat
+          ? 'main-cat-pill px-3 py-1 rounded-lg text-xs font-bold bg-crimson text-rice-card cursor-pointer'
+          : 'main-cat-pill px-3 py-1 rounded-lg text-xs font-semibold text-stone-800 cursor-pointer';
+      });
+      renderSubCategoryFilterPills();
+      renderOutfitArchive();
+    }
+
+    function renderSubCategoryFilterPills() {
+      const container = document.getElementById('sub-category-filter-pills');
+      const subOptions = currentMainCategoryFilter === 'ALL'
+        ? [...CATEGORY_TREE['成衣'], ...CATEGORY_TREE['发型']]
+        : (CATEGORY_TREE[currentMainCategoryFilter] || []);
+
+      const pills = [
+        `<button type="button" onclick="setSubCategoryFilter('ALL')" class="px-3 py-1 rounded-xl text-xs font-bold cursor-pointer ${currentSubCategoryFilter === 'ALL' ? 'bg-crimson text-rice-card' : 'bg-rice text-stone-800 border border-champagne hover:bg-rice-warm'}">全部细分</button>`,
+        ...subOptions.map(sub => `
+          <button type="button" onclick="setSubCategoryFilter('${sub}')"
+            class="px-3 py-1 rounded-xl text-xs cursor-pointer ${currentSubCategoryFilter === sub ? 'font-bold bg-crimson text-rice-card' : 'font-semibold bg-rice text-stone-800 border border-champagne hover:bg-rice-warm'}">
+            ${sub}
+          </button>
+        `)
+      ];
+      container.innerHTML = pills.join('');
+    }
+
+    function setSubCategoryFilter(subCat) {
+      currentSubCategoryFilter = subCat;
+      renderSubCategoryFilterPills();
+      renderOutfitArchive();
+    }
+
+    function toggleSortDirection() {
+      sortAscending = !sortAscending;
+      document.getElementById('btn-sort-dir').textContent = sortAscending ? '时间正序 ↑' : '时间倒序 ↓';
+      renderOutfitArchive();
+    }
+
+    function setDisplayView(mode) {
+      displayViewMode = mode;
+      document.getElementById('btn-view-table').className = mode === 'table'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-crimson text-rice-card cursor-pointer'
+        : 'px-2.5 py-1 rounded-lg text-xs font-semibold text-stone-800 cursor-pointer';
+      document.getElementById('btn-view-gallery').className = mode === 'gallery'
+        ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-crimson text-rice-card cursor-pointer'
+        : 'px-2.5 py-1 rounded-lg text-xs font-semibold text-stone-800 cursor-pointer';
+      renderOutfitArchive();
+    }
+
+    function getScopedOutfits() {
+      const kw = (document.getElementById('filter-search-input').value || '').trim().toLowerCase();
+      const yearFilter = document.getElementById('filter-year-select')?.value || 'ALL';
+
+      return outfits
+        .filter(item => {
+          if (activeCharacterId !== 'ALL') {
+            if (!(item.characterIds || []).includes(activeCharacterId)) return false;
+          }
+          if (yearFilter !== 'ALL') {
+            if (!(item.date || '').startsWith(yearFilter)) return false;
+          }
+          const itemMain = item.mainCategory || inferMainCategoryFromSub(item.subCategory || item.category);
+          const itemSub = item.subCategory || item.category;
+
+          if (currentMainCategoryFilter !== 'ALL' && itemMain !== currentMainCategoryFilter) {
+            return false;
+          }
+          if (currentSubCategoryFilter !== 'ALL' && itemSub !== currentSubCategoryFilter) {
+            return false;
+          }
+          if (kw) {
+            const pInfo = activeCharacterId !== 'ALL' ? (item.characterPurchase?.[activeCharacterId] || {}) : {};
+            const allReviews = BODY_TYPES.map(b => item[b.reviewField] || '').join(' ');
+            const hay = `${item.name} ${item.alias || ''} ${itemMain} ${itemSub} ${item.price || ''} ${allReviews} ${pInfo.channel || ''} ${pInfo.purchasePrice || ''} ${pInfo.variantName || ''} ${item.date}`.toLowerCase();
+            if (!hay.includes(kw)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          const d = a.date.localeCompare(b.date);
+          return sortAscending ? d : -d;
+        });
+    }
+
+    function updateScopeStats() {
+      const baseList = activeCharacterId === 'ALL'
+        ? outfits
+        : outfits.filter(o => (o.characterIds || []).includes(activeCharacterId));
+
+      const activeChar = activeCharacterId === 'ALL' ? null : characters.find(c => c.id === activeCharacterId);
+      const headingEl = document.getElementById('unified-wardrobe-heading');
+      if (headingEl) {
+        headingEl.textContent = activeChar ? `${activeChar.name}专属衣橱` : '全部外观总览';
+      }
+
+      document.getElementById('stat-total-count').textContent = baseList.length;
+      document.getElementById('stat-clothes-count').textContent = baseList.filter(o =>
+        (o.mainCategory || inferMainCategoryFromSub(o.subCategory || o.category)) === '成衣'
+      ).length;
+      document.getElementById('stat-hair-count').textContent = baseList.filter(o =>
+        (o.mainCategory || inferMainCategoryFromSub(o.subCategory || o.category)) === '发型'
+      ).length;
+
+      const demoBadge = document.getElementById('demo-data-badge');
+      if (demoBadge) {
+        if (outfits.some(o => o.isDemo)) {
+          demoBadge.classList.remove('hidden');
+          demoBadge.classList.add('inline-flex');
+        } else {
+          demoBadge.classList.add('hidden');
+          demoBadge.classList.remove('inline-flex');
+        }
+      }
+    }
+
+    // 单独保存某一体型的点评 & 点评编辑弹窗控制
+    async function saveOutfitBodyReview(outfitId, bodyKey, text) {
+      const idx = outfits.findIndex(o => o.id === outfitId);
+      if (idx === -1) return;
+      const bt = getBodyMeta(bodyKey);
+      outfits[idx][bt.reviewField] = text;
+      await storageSet('outfits', outfits);
+      renderOutfitArchive();
+      showToast(`已保存${bt.label}点评`, 'success');
+    }
+
+    function openReviewEditModal(outfitId, bodyKey) {
+      const item = outfits.find(o => o.id === outfitId);
+      if (!item) return;
+      const bt = getBodyMeta(bodyKey);
+      document.getElementById('review-modal-outfit-id').value = outfitId;
+      document.getElementById('review-modal-body-key').value = bt.key;
+      document.getElementById('review-modal-title').textContent = `${item.name} · ${bt.label}点评`;
+      document.getElementById('review-modal-sub').textContent = `${item.date} · ${item.subCategory || item.category}`;
+      const ta = document.getElementById('review-modal-textarea');
+      ta.value = item[bt.reviewField] || '';
+      const modal = document.getElementById('review-edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => ta.focus(), 40);
+    }
+
+    function closeReviewEditModal() {
+      const modal = document.getElementById('review-edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function submitReviewEditModal(e) {
+      e.preventDefault();
+      const outfitId = document.getElementById('review-modal-outfit-id').value;
+      const bodyKey = document.getElementById('review-modal-body-key').value;
+      const text = document.getElementById('review-modal-textarea').value;
+      await saveOutfitBodyReview(outfitId, bodyKey, text);
+      closeReviewEditModal();
+    }
+
+    async function uploadOutfitBodyImg(e, outfitId, bodyKey) {
+      const file = e.target.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const idx = outfits.findIndex(o => o.id === outfitId);
+        if (idx === -1) return;
+        const bt = getBodyMeta(bodyKey);
+        outfits[idx][bt.imgField] = ev.target.result;
+        outfits[idx].isDemo = false;
+        await storageSet('outfits', outfits);
+        renderOutfitArchive();
+        updateScopeStats();
+        showToast(`已归档「${outfits[idx].name}（${bt.label}）.jpg」`, 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 表格单元格：立绘缩小10%（w-20 h-[108px]），单体型/角色衣橱且上传过偏色图时并排展示原色与偏色图
+    function renderTableBodyCellHtml(item, bt, showReview, showDualImages = false) {
+      const imgSrc = item[bt.imgField];
+      const variantSrc = item[bt.variantField];
+      const reviewVal = (item[bt.reviewField] || '').trim();
+
+      const primaryPhotoHtml = imgSrc
+        ? `
+          <div onclick="openOutfitLightbox('${item.id}', '${bt.key}', 0)"
+            title="点击查看大图${variantSrc ? `（可翻页查看${bt.label}偏色）` : ''}及替换/移除图片"
+            class="relative w-20 h-[108px] rounded-xl overflow-hidden border-2 border-champagne hover:border-crimson shadow-xs cursor-zoom-in group transition shrink-0">
+            <img src="${imgSrc}" alt="${escapeAttr(item.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            ${showDualImages ? `
+              <span class="absolute top-1 left-1 px-1.5 py-0.2 rounded bg-black/70 text-[10px] text-champagne-light font-bold">
+                原色
+              </span>
+            ` : (variantSrc ? `
+              <span class="absolute bottom-1 right-1 px-1.5 py-0.2 rounded bg-black/75 text-[10px] text-champagne-light font-bold">
+                +偏色
+              </span>
+            ` : '')}
+          </div>
+        `
+        : `
+          <label title="点击上传${bt.label}立绘"
+            class="w-20 h-[108px] rounded-xl border-2 border-dashed border-champagne-warm bg-rice hover:bg-crimson/5 hover:border-crimson flex flex-col items-center justify-center gap-1 text-stone-500 hover:text-crimson cursor-pointer transition shrink-0">
+            <span class="text-base font-bold">+</span>
+            <span class="text-[11px] font-bold">上传${bt.label}</span>
+            <input type="file" accept="image/*" class="hidden" onchange="uploadOutfitBodyImg(event, '${item.id}', '${bt.key}')" />
+          </label>
+        `;
+
+      const variantPhotoHtml = (showDualImages && variantSrc)
+        ? `
+          <div onclick="openOutfitLightbox('${item.id}', '${bt.key}', 1)"
+            title="点击查看大图及翻页查看${bt.label}原色/偏色"
+            class="relative w-20 h-[108px] rounded-xl overflow-hidden border-2 border-champagne hover:border-crimson shadow-xs cursor-zoom-in group transition shrink-0">
+            <img src="${variantSrc}" alt="${escapeAttr(item.name)}偏色" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+            <span class="absolute top-1 left-1 px-1.5 py-0.2 rounded bg-crimson/90 text-[10px] text-white font-bold">
+              偏色
+            </span>
+          </div>
+        `
+        : '';
+
+      const photosRowHtml = `
+        <div class="flex items-center gap-2">
+          ${primaryPhotoHtml}
+          ${variantPhotoHtml}
+        </div>
+      `;
+
+      const reviewDisplayHtml = showReview
+        ? `
+          <div onclick="openReviewEditModal('${item.id}', '${bt.key}')"
+            title="点击编辑${bt.label}点评"
+            class="w-full max-w-[172px] px-2.5 py-1.5 rounded-lg bg-rice/80 hover:bg-champagne-pale border border-transparent hover:border-champagne-warm text-[11px] leading-snug cursor-pointer transition text-left">
+            ${reviewVal
+              ? `<span class="text-stone-800 whitespace-pre-wrap break-words">${escapeAttr(reviewVal)}</span>`
+              : `<span class="text-stone-400 italic">点击添加${bt.label}点评...</span>`}
+          </div>
+        `
+        : '';
+
+      return `
+        <div class="flex flex-col items-start gap-1.5 min-w-[96px]">
+          ${photosRowHtml}
+          ${reviewDisplayHtml}
+        </div>
+      `;
+    }
+
+    // 画廊模式：以图一（172px × 240px）作为固定基准尺寸，所有单图/双图/多图均保持完全一致的图片大小
+    function renderGalleryLargeCardSlot(item, bt, isVariantPage = false) {
+      const src = isVariantPage ? item[bt.variantField] : item[bt.imgField];
+      const pageIdx = isVariantPage ? 1 : 0;
+      const badgeText = isVariantPage ? `${bt.label} · 偏色` : `${bt.label} · 原色`;
+
+      if (src) {
+        return `
+          <div class="w-[172px] h-[240px] shrink-0">
+            <div onclick="openOutfitLightbox('${item.id}', '${bt.key}', ${pageIdx})"
+              title="点击查看大图及翻页查看原色/偏色"
+              class="relative w-full h-full rounded-2xl overflow-hidden border-2 border-champagne hover:border-crimson shadow-sm cursor-zoom-in group transition bg-rice">
+              <img src="${src}" alt="${escapeAttr(item.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/70 border border-champagne/60 text-[11px] text-champagne-light font-bold">
+                ${badgeText}
+              </span>
+              ${!isVariantPage && item[bt.variantField] ? `
+                <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-crimson/90 text-[10px] text-white font-bold shadow">
+                  含偏色可翻页
+                </span>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="w-[172px] h-[240px] shrink-0">
+          <label title="点击上传${bt.label}立绘"
+            class="w-full h-full rounded-2xl border-2 border-dashed border-champagne-warm bg-rice hover:bg-crimson/5 hover:border-crimson flex flex-col items-center justify-center gap-1.5 text-stone-500 hover:text-crimson cursor-pointer transition">
+            <span class="text-2xl font-bold">+</span>
+            <span class="text-xs font-bold">上传${bt.label}立绘</span>
+            <input type="file" accept="image/*" class="hidden" onchange="uploadOutfitBodyImg(event, '${item.id}', '${bt.key}')" />
+          </label>
+        </div>
+      `;
+    }
+
+    function renderOutfitArchive() {
+      const container = document.getElementById('archive-list-section');
+      const list = getScopedOutfits();
+      const activeChar = activeCharacterId === 'ALL' ? null : characters.find(c => c.id === activeCharacterId);
+      const isCharFiltered = Boolean(activeChar);
+
+      // 计算当前可见的体型列表
+      const visibleBodies = isCharFiltered
+        ? [getBodyMeta(activeChar.bodyType)]
+        : BODY_TYPES.filter(bt => selectedBodyFilters[bt.key]);
+
+      // 仅当选择单一体型或进入角色专属衣橱时显示点评
+      const showBodyReview = isCharFiltered || visibleBodies.length === 1;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="rice-card rounded-2xl p-10 text-center space-y-2">
+            <p class="font-serif text-base font-bold text-crimson">当前视角暂无外观记录</p>
+            <p class="text-xs text-stone-600">可在上方手动录入外观，或切换其他筛选条件查看。</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (displayViewMode === 'table') {
+        container.innerHTML = `
+          <div class="rice-card rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-crimson text-rice-card text-xs font-bold border-b-2 border-champagne">
+                    <th class="py-3 px-4 text-left whitespace-nowrap">推出日期</th>
+                    <th class="py-3 px-4 text-left whitespace-nowrap">外观名称</th>
+                    <th class="py-3 px-4 text-left whitespace-nowrap">分类 / 官方标价</th>
+                    <th class="py-3 px-4 text-left whitespace-nowrap">偏色</th>
+                    ${isCharFiltered ? `<th class="py-3 px-4 text-left whitespace-nowrap">购入渠道</th>` : ''}
+                    ${visibleBodies.map(bt => `<th class="py-3 px-3 text-left whitespace-nowrap">${bt.label}</th>`).join('')}
+                    <th class="py-3 px-4 text-left whitespace-nowrap">操作</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-champagne/50 text-sm">
+                  ${list.map(item => {
+                    const hasAlias = Boolean((item.alias || '').trim());
+                    const itemMain = item.mainCategory || inferMainCategoryFromSub(item.subCategory || item.category);
+                    const itemSub = item.subCategory || item.category;
+                    const hasAnyVariantImg = BODY_TYPES.some(bt => Boolean(item[bt.variantField]));
+                    const charBodyMeta = activeChar ? getBodyMeta(activeChar.bodyType) : null;
+                    const charBodyVariantImg = charBodyMeta ? item[charBodyMeta.variantField] : null;
+                    const pInfo = activeChar ? (item.characterPurchase?.[activeChar.id] || { channel: '商城在架购入', purchasePrice: '', variantName: '' }) : null;
+                    const showPurchasePrice = pInfo && (pInfo.channel === '万宝楼购入' || pInfo.channel === '线下交易购入') && (pInfo.purchasePrice || '').trim();
+
+                    let variantCellHtml = '';
+                    if (!isCharFiltered) {
+                      variantCellHtml = hasAnyVariantImg
+                        ? `<span class="inline-block px-2.5 py-0.5 rounded-lg bg-crimson/10 text-crimson border border-crimson/25 text-xs font-bold">有</span>`
+                        : `<span class="inline-block px-2.5 py-0.5 rounded-lg bg-rice text-stone-500 border border-champagne text-xs font-semibold">无</span>`;
+                    } else {
+                      if (!charBodyVariantImg) {
+                        variantCellHtml = `<span class="inline-block px-2.5 py-0.5 rounded-lg bg-rice text-stone-700 border border-champagne text-xs font-bold">原色</span>`;
+                      } else {
+                        const vName = (pInfo.variantName || '').trim();
+                        variantCellHtml = vName
+                          ? `<span class="inline-block px-2.5 py-0.5 rounded-lg bg-champagne-pale text-crimson border border-champagne-warm text-xs font-bold">${escapeAttr(vName)}</span>`
+                          : `<span class="inline-block px-2.5 py-0.5 rounded-lg bg-crimson/10 text-crimson border border-crimson/25 text-xs font-bold">有（未命名）</span>`;
+                      }
+                    }
+
+                    return `
+                      <tr class="hover:bg-champagne/10 transition">
+                        <td class="py-3 px-4 font-mono text-xs font-bold text-stone-800 whitespace-nowrap align-top">${item.date}</td>
+                        <td class="py-3 px-4 align-top">
+                          <div class="font-serif font-bold text-base text-crimson">${item.name}</div>
+                          ${hasAlias ? `<div class="text-xs text-stone-600 mt-0.5">${escapeAttr(item.alias)}</div>` : ''}
+                          ${item.isDemo ? `<span class="inline-block mt-1 text-[10px] px-1.5 py-0.2 rounded bg-champagne/30 text-stone-700 font-bold">示例</span>` : ''}
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap align-top space-y-1">
+                          <div class="flex items-center gap-1">
+                            <span class="px-1.5 py-0.5 rounded bg-stone-800 text-champagne-light text-[11px] font-bold">${itemMain}</span>
+                            <span class="px-2 py-0.5 rounded bg-crimson/10 text-crimson text-xs font-bold border border-crimson/25">${itemSub}</span>
+                          </div>
+                          <div class="text-xs font-semibold text-stone-700">${item.price || '未标注'}</div>
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap align-top">${variantCellHtml}</td>
+                        ${isCharFiltered ? `
+                          <td class="py-3 px-4 whitespace-nowrap align-top">
+                            <div class="text-xs font-bold text-stone-900">${escapeAttr(pInfo.channel || '商城在架购入')}</div>
+                            ${showPurchasePrice ? `<div class="text-[11px] text-crimson font-semibold mt-0.5">购入价格：${escapeAttr(pInfo.purchasePrice)}元</div>` : ''}
+                          </td>
+                        ` : ''}
+                        ${visibleBodies.map(bt => `<td class="py-3 px-3 align-top">${renderTableBodyCellHtml(item, bt, showBodyReview, showBodyReview)}</td>`).join('')}
+                        <td class="py-3 px-4 text-left whitespace-nowrap align-top">
+                          <button type="button" onclick="openOutfitEditModal('${item.id}')"
+                            class="px-3 py-1.5 rounded-xl bg-champagne/35 hover:bg-crimson hover:text-rice-card text-xs font-bold text-stone-900 transition cursor-pointer">
+                            编辑
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else {
+        // =========================================================
+        // 画廊模式（固定基准图尺寸 172×240，单图居中，>2图横向加宽卡片，单体型显示点击式只读点评）
+        // =========================================================
+        const isSingleBodyMode = visibleBodies.length === 1;
+        const isWideMultiBody = visibleBodies.length > 2;
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 ${isSingleBodyMode ? 'xl:grid-cols-3' : 'xl:grid-cols-2'} gap-6">
+            ${list.map(item => {
+              const hasAlias = Boolean((item.alias || '').trim());
+              const itemMain = item.mainCategory || inferMainCategoryFromSub(item.subCategory || item.category);
+              const itemSub = item.subCategory || item.category;
+
+              // 角色专属衣橱信息（偏色名称、购入渠道、购买价格）
+              const pInfo = isCharFiltered
+                ? (item.characterPurchase?.[activeChar.id] || { channel: '商城在架购入', purchasePrice: '', variantName: '' })
+                : null;
+              const charBodyMeta = isCharFiltered ? getBodyMeta(activeChar.bodyType) : null;
+              const charVariantLabel = isCharFiltered
+                ? (item[charBodyMeta.variantField] ? ((pInfo.variantName || '').trim() || '有（未命名）') : '原色')
+                : '';
+              const showPurchasePrice = pInfo && (pInfo.channel === '万宝楼购入' || pInfo.channel === '线下交易购入') && (pInfo.purchasePrice || '').trim();
+
+              // 构建画廊立绘展示槽位（所有槽位均固定为图一基准尺寸 172×240，单图居中，多图横向排布）
+              let galleryImagesHtml = '';
+              if (isSingleBodyMode) {
+                const singleBt = visibleBodies[0];
+                const hasVar = Boolean(item[singleBt.variantField]);
+                galleryImagesHtml = `
+                  <div class="flex items-center justify-center gap-3.5 overflow-x-auto py-0.5">
+                    ${renderGalleryLargeCardSlot(item, singleBt, false)}
+                    ${hasVar ? renderGalleryLargeCardSlot(item, singleBt, true) : ''}
+                  </div>
+                `;
+              } else {
+                galleryImagesHtml = `
+                  <div class="flex items-center justify-center gap-3.5 overflow-x-auto py-0.5">
+                    ${visibleBodies.map(bt => renderGalleryLargeCardSlot(item, bt, false)).join('')}
+                  </div>
+                `;
+              }
+
+              // 仅在单体型或角色专属衣橱时显示只读点评文字，点击文字弹出输入界面
+              const singleBt = visibleBodies[0];
+              const singleReviewVal = singleBt ? (item[singleBt.reviewField] || '').trim() : '';
+              const reviewsHtml = showBodyReview && singleBt
+                ? `
+                  <div class="pt-2.5 border-t border-champagne/50">
+                    <div class="text-[11px] font-bold text-stone-600 mb-1">${singleBt.label}点评</div>
+                    <div onclick="openReviewEditModal('${item.id}', '${singleBt.key}')"
+                      title="点击编辑${singleBt.label}点评"
+                      class="w-full px-3 py-2 rounded-xl bg-rice hover:bg-champagne-pale border border-champagne/60 hover:border-crimson/40 text-xs cursor-pointer transition min-h-[2.5rem] flex items-center">
+                      ${singleReviewVal
+                        ? `<span class="text-stone-800 whitespace-pre-wrap break-words leading-relaxed">${escapeAttr(singleReviewVal)}</span>`
+                        : `<span class="text-stone-400 italic">点击添加${singleBt.label}点评...</span>`}
+                    </div>
+                  </div>
+                `
+                : '';
+
+              return `
+                <article class="rice-card rounded-2xl overflow-hidden flex flex-col justify-between ${isWideMultiBody ? 'md:col-span-2' : ''}">
+                  <div class="px-4 py-3.5 bg-rice-warm border-b border-champagne space-y-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <h3 class="font-serif font-bold text-lg text-crimson">${item.name}</h3>
+                        <span class="px-1.5 py-0.5 rounded bg-stone-800 text-champagne-light text-[10px] font-bold">${itemMain}</span>
+                        <span class="px-2 py-0.5 rounded bg-crimson/10 text-crimson text-[11px] font-bold border border-crimson/20">${itemSub}</span>
+                      </div>
+                      <button type="button" onclick="openOutfitEditModal('${item.id}')"
+                        class="px-3 py-1 rounded-xl bg-white hover:bg-crimson hover:text-rice-card border border-champagne-warm text-xs font-bold text-stone-900 transition cursor-pointer shrink-0">
+                        编辑
+                      </button>
+                    </div>
+
+                    <!-- 别名行（角色衣橱模式下在别名后显示所选偏色；未填别名也保留等高行） -->
+                    <div class="flex items-center gap-2 flex-wrap text-xs text-stone-600 min-h-[1.25rem]">
+                      <span>${hasAlias ? escapeAttr(item.alias) : '&nbsp;'}</span>
+                      ${isCharFiltered ? `
+                        <span class="px-2 py-0.2 rounded-md bg-champagne-pale border border-champagne-warm text-crimson font-bold text-[11px]">
+                          偏色：${escapeAttr(charVariantLabel)}
+                        </span>
+                      ` : ''}
+                    </div>
+
+                    <!-- 推出日期与官方售价行（角色衣橱模式下，同一行右对齐显示购入渠道与购入价格） -->
+                    <div class="flex items-center justify-between gap-2 flex-wrap text-xs text-stone-700 pt-0.5">
+                      <div>
+                        <span>${item.date}</span>
+                        <span class="mx-1 opacity-50">·</span>
+                        <b>${item.price || '未标注'}</b>
+                      </div>
+                      ${isCharFiltered ? `
+                        <div class="text-right font-bold text-crimson">
+                          <span>${escapeAttr(pInfo.channel || '商城在架购入')}</span>
+                          ${showPurchasePrice ? `<span class="ml-1.5 text-[11px] text-stone-800">(${escapeAttr(pInfo.purchasePrice)}元)</span>` : ''}
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+
+                  <div class="p-4 space-y-3 flex-1 flex flex-col justify-between">
+                    ${galleryImagesHtml}
+                    ${reviewsHtml}
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================
+    // 10. 编辑外观模态框（四体型独立偏色图 + 分体型点评 + 角色专属配置 + 收拢删除功能）
+    // =========================================================
+    function syncEditSubCategoryOptions(selectedSub) {
+      const main = document.getElementById('edit-outfit-main-category').value;
+      const subSelect = document.getElementById('edit-outfit-sub-category');
+      const subs = CATEGORY_TREE[main] || [];
+      subSelect.innerHTML = subs.map(s => `<option value="${s}" ${selectedSub === s ? 'selected' : ''}>${s}</option>`).join('');
+    }
+
+    function renderEditFourBodyVariantsGrid(item) {
+      const grid = document.getElementById('edit-four-body-variants-grid');
+      if (!grid) return;
+      grid.innerHTML = BODY_TYPES.map(bt => {
+        const vSrc = editModalTempVariants[bt.key];
+        const reviewVal = item ? (item[bt.reviewField] || '') : '';
+        return `
+          <div id="edit-drop-${bt.key}-variant"
+            ondragover="handleDragOver(event, 'edit-drop-${bt.key}-variant')"
+            ondragleave="handleDragLeave(event, 'edit-drop-${bt.key}-variant')"
+            ondrop="handleEditModalVariantDrop(event, '${bt.key}')"
+            class="p-3 rounded-xl bg-rice border-2 border-dashed border-champagne space-y-2.5">
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div id="edit-${bt.key}-variant-preview-box" class="w-12 h-16 rounded-lg bg-white border border-champagne flex items-center justify-center overflow-hidden text-[10px] text-stone-400 shrink-0 text-center">
+                  ${vSrc ? `<img src="${vSrc}" class="w-full h-full object-cover" alt="${bt.label}偏色" />` : `无${bt.label}<br/>偏色`}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-crimson">${bt.label}偏色图（选填）</div>
+                  <div id="edit-${bt.key}-variant-status-text" class="text-[11px] text-stone-600 truncate">
+                    ${vSrc ? `已上传${bt.label}偏色图` : '支持点击或拖拽上传'}
+                  </div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-1 shrink-0">
+                <label class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-champagne-light text-[11px] font-bold cursor-pointer text-center">
+                  上传/替换
+                  <input type="file" accept="image/*" class="hidden" onchange="handleEditModalVariantUpload(event, '${bt.key}')" />
+                </label>
+                <button type="button" id="edit-${bt.key}-variant-remove-btn" onclick="removeEditModalVariantImg('${bt.key}')"
+                  class="${vSrc ? '' : 'hidden'} px-2 py-1 rounded-lg bg-crimson/10 text-crimson text-[11px] font-bold cursor-pointer">
+                  移除
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-stone-700 mb-0.5">${bt.label}点评</label>
+              <textarea id="edit-review-${bt.key}" rows="2" placeholder="输入${bt.label}评价..."
+                class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-champagne-warm focus:border-crimson outline-none text-xs text-stone-900">${escapeAttr(reviewVal)}</textarea>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function refreshEditVariantPreviewUI() {
+      BODY_TYPES.forEach(bt => {
+        const box = document.getElementById(`edit-${bt.key}-variant-preview-box`);
+        const txt = document.getElementById(`edit-${bt.key}-variant-status-text`);
+        const rm = document.getElementById(`edit-${bt.key}-variant-remove-btn`);
+        if (!box) return;
+        const vSrc = editModalTempVariants[bt.key];
+        if (vSrc) {
+          box.innerHTML = `<img src="${vSrc}" class="w-full h-full object-cover" alt="${bt.label}偏色" />`;
+          txt.textContent = `已上传${bt.label}偏色图`;
+          rm.classList.remove('hidden');
+        } else {
+          box.innerHTML = `无${bt.label}<br/>偏色`;
+          txt.textContent = '支持点击或拖拽上传';
+          rm.classList.add('hidden');
+        }
+      });
+
+      const charVariantWrap = document.getElementById('edit-char-variant-name-wrap');
+      if (activeCharacterId !== 'ALL') {
+        const activeChar = characters.find(c => c.id === activeCharacterId);
+        const charBodyMeta = activeChar ? getBodyMeta(activeChar.bodyType) : null;
+        const matchedVariant = charBodyMeta ? editModalTempVariants[charBodyMeta.key] : null;
+        if (matchedVariant) charVariantWrap.classList.remove('hidden');
+        else charVariantWrap.classList.add('hidden');
+      } else {
+        charVariantWrap.classList.add('hidden');
+      }
+    }
+
+    function handleEditModalVariantUpload(e, bodyKey) {
+      const file = e.target.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        editModalTempVariants[bodyKey] = ev.target.result;
+        refreshEditVariantPreviewUI();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleEditModalVariantDrop(e, bodyKey) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('dropzone-highlight');
+      const file = e.dataTransfer.files[0];
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        editModalTempVariants[bodyKey] = ev.target.result;
+        refreshEditVariantPreviewUI();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeEditModalVariantImg(bodyKey) {
+      editModalTempVariants[bodyKey] = null;
+      refreshEditVariantPreviewUI();
+    }
+
+    function openOutfitEditModal(outfitId) {
+      const item = outfits.find(o => o.id === outfitId);
+      if (!item) return;
+
+      const itemMain = item.mainCategory || inferMainCategoryFromSub(item.subCategory || item.category);
+      const itemSub = item.subCategory || item.category;
+
+      document.getElementById('edit-outfit-id').value = item.id;
+      document.getElementById('edit-outfit-name').value = item.name;
+      document.getElementById('edit-outfit-alias').value = item.alias || '';
+      document.getElementById('edit-outfit-date').value = item.date;
+      document.getElementById('edit-outfit-main-category').value = itemMain;
+      syncEditSubCategoryOptions(itemSub);
+      document.getElementById('edit-outfit-price').value = item.price || '';
+
+      // 重置删除二次确认按钮状态
+      document.getElementById('btn-edit-modal-delete').classList.remove('hidden');
+      document.getElementById('btn-edit-modal-delete-confirm').classList.add('hidden');
+
+      editModalTempVariants = {
+        chengnan: item.chengnanVariantImg || null,
+        zhengtai: item.zhengtaiVariantImg || null,
+        chengnv: item.chengnvVariantImg || null,
+        luoli: item.luoliVariantImg || null
+      };
+      renderEditFourBodyVariantsGrid(item);
+
+      document.getElementById('edit-outfit-char-checks').innerHTML = characters.map(ch => {
+        const checked = (item.characterIds || []).includes(ch.id);
+        return `
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-champagne-warm cursor-pointer">
+            <input type="checkbox" name="editOutfitCharPick" value="${ch.id}" ${checked ? 'checked' : ''} class="w-3.5 h-3.5 accent-crimson cursor-pointer" />
+            <span>${ch.name}（${ch.bodyType}）</span>
+          </label>
+        `;
+      }).join('');
+
+      const purchaseSection = document.getElementById('edit-char-purchase-section');
+      const scopeHint = document.getElementById('edit-modal-scope-hint');
+
+      if (activeCharacterId !== 'ALL') {
+        const activeChar = characters.find(c => c.id === activeCharacterId);
+        const curPurchase = item.characterPurchase?.[activeCharacterId] || { channel: '商城在架购入', purchasePrice: '', variantName: '' };
+        purchaseSection.classList.remove('hidden');
+        scopeHint.textContent = `当前正在「${activeChar ? activeChar.name : ''}专属衣橱」中编辑`;
+        document.getElementById('edit-char-purchase-title').textContent = `「${activeChar ? activeChar.name : ''}」专属衣橱配置`;
+        document.getElementById('edit-char-channel').value = curPurchase.channel || '商城在架购入';
+        document.getElementById('edit-char-purchase-price').value = curPurchase.purchasePrice || '';
+        document.getElementById('edit-char-variant-name').value = curPurchase.variantName || '';
+        toggleEditPurchasePriceField();
+      } else {
+        purchaseSection.classList.add('hidden');
+        scopeHint.textContent = '当前在「全部外观总览」中编辑（切换至具体角色专属衣橱后可编辑购入渠道、价格与偏色名称）';
+      }
+
+      refreshEditVariantPreviewUI();
+
+      const modal = document.getElementById('outfit-edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function requestDeleteFromEditModal() {
+      document.getElementById('btn-edit-modal-delete').classList.add('hidden');
+      document.getElementById('btn-edit-modal-delete-confirm').classList.remove('hidden');
+    }
+
+    async function confirmDeleteFromEditModal() {
+      const id = document.getElementById('edit-outfit-id').value;
+      outfits = outfits.filter(o => o.id !== id);
+      await storageSet('outfits', outfits);
+      closeOutfitEditModal();
+      renderYearFilterOptions();
+      renderCharacterWardrobeTabs();
+      renderOutfitArchive();
+      updateScopeStats();
+      showToast('已删除该外观记录', 'info');
+    }
+
+    function toggleEditPurchasePriceField() {
+      const ch = document.getElementById('edit-char-channel').value;
+      const priceWrap = document.getElementById('edit-purchase-price-wrap');
+      if (ch === '万宝楼购入' || ch === '线下交易购入') {
+        priceWrap.classList.remove('hidden');
+      } else {
+        priceWrap.classList.add('hidden');
+      }
+    }
+
+    function closeOutfitEditModal() {
+      const modal = document.getElementById('outfit-edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveOutfitEditModal(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-outfit-id').value;
+      const idx = outfits.findIndex(o => o.id === id);
+      if (idx === -1) return;
+
+      const selectedChars = Array.from(document.querySelectorAll('input[name="editOutfitCharPick"]:checked')).map(cb => cb.value);
+      const updatedPurchase = { ...(outfits[idx].characterPurchase || {}) };
+
+      if (activeCharacterId !== 'ALL') {
+        const activeChar = characters.find(c => c.id === activeCharacterId);
+        const charBodyMeta = activeChar ? getBodyMeta(activeChar.bodyType) : null;
+        const hasMatchedVariant = charBodyMeta ? Boolean(editModalTempVariants[charBodyMeta.key]) : false;
+        const chVal = document.getElementById('edit-char-channel').value;
+        const pVal = (chVal === '万宝楼购入' || chVal === '线下交易购入')
+          ? document.getElementById('edit-char-purchase-price').value.trim()
+          : '';
+        const vNameVal = hasMatchedVariant
+          ? document.getElementById('edit-char-variant-name').value.trim()
+          : '';
+        updatedPurchase[activeCharacterId] = {
+          channel: chVal,
+          purchasePrice: pVal,
+          variantName: vNameVal
+        };
+      }
+
+      const mainCat = document.getElementById('edit-outfit-main-category').value;
+      const subCat = document.getElementById('edit-outfit-sub-category').value;
+
+      outfits[idx] = {
+        ...outfits[idx],
+        name: sanitizeName(document.getElementById('edit-outfit-name').value),
+        alias: (document.getElementById('edit-outfit-alias').value || '').trim(),
+        date: document.getElementById('edit-outfit-date').value || outfits[idx].date,
+        mainCategory: mainCat,
+        subCategory: subCat,
+        category: subCat,
+        price: document.getElementById('edit-outfit-price').value.trim() || '未标注',
+        chengnanVariantImg: editModalTempVariants.chengnan,
+        zhengtaiVariantImg: editModalTempVariants.zhengtai,
+        chengnvVariantImg: editModalTempVariants.chengnv,
+        luoliVariantImg: editModalTempVariants.luoli,
+        chengnanReview: document.getElementById('edit-review-chengnan')?.value || '',
+        zhengtaiReview: document.getElementById('edit-review-zhengtai')?.value || '',
+        chengnvReview: document.getElementById('edit-review-chengnv')?.value || '',
+        luoliReview: document.getElementById('edit-review-luoli')?.value || '',
+        characterIds: selectedChars,
+        characterPurchase: updatedPurchase,
+        isDemo: false
+      };
+
+      await storageSet('outfits', outfits);
+      closeOutfitEditModal();
+      renderYearFilterOptions();
+      renderCharacterWardrobeTabs();
+      renderOutfitArchive();
+      updateScopeStats();
+      showToast('外观信息已更新！', 'success');
+    }
+
+    // =========================================================
+    // 11. 大图灯箱（翻页仅显示对应体型的原色立绘与偏色图 + 替换/移除当前立绘）
+    // =========================================================
+    function openPhotoLightbox(src, heading, sub) {
+      lightboxContext = {
+        mode: 'single',
+        outfitId: null,
+        bodyType: null,
+        pages: [{ label: '名片预览', src, isVariant: false }],
+        pageIndex: 0
+      };
+      renderLightboxView(heading, sub);
+    }
+
+    function openOutfitLightbox(outfitId, bodyKey, initialPageIndex = 0) {
+      const item = outfits.find(o => o.id === outfitId);
+      if (!item) return;
+      const bt = getBodyMeta(bodyKey);
+      const primarySrc = item[bt.imgField];
+      const variantSrc = item[bt.variantField];
+      if (!primarySrc && !variantSrc) return;
+
+      const pages = [];
+      if (primarySrc) pages.push({ label: `原色立绘（${bt.label}）`, src: primarySrc, isVariant: false });
+      if (variantSrc) pages.push({ label: `${bt.label}偏色图`, src: variantSrc, isVariant: true });
+
+      const safePage = initialPageIndex < pages.length ? initialPageIndex : 0;
+
+      lightboxContext = {
+        mode: 'outfit',
+        outfitId,
+        bodyType: bt.key,
+        pages,
+        pageIndex: safePage
+      };
+      renderLightboxView(`${item.name}（${bt.label}）`, `${item.date} · ${item.subCategory || item.category} · ${item.price || '未标注'}`);
+    }
+
+    function renderLightboxView(heading, sub) {
+      if (heading !== undefined) document.getElementById('lightbox-heading').textContent = heading;
+      if (sub !== undefined) document.getElementById('lightbox-sub').textContent = sub;
+
+      const page = lightboxContext.pages[lightboxContext.pageIndex];
+      if (!page) return;
+      document.getElementById('lightbox-image').src = page.src;
+
+      const totalPages = lightboxContext.pages.length;
+      const pageBadge = document.getElementById('lightbox-page-badge');
+      const prevBtn = document.getElementById('lightbox-prev-btn');
+      const nextBtn = document.getElementById('lightbox-next-btn');
+      const actionBar = document.getElementById('lightbox-action-bar');
+      const dotsEl = document.getElementById('lightbox-page-dots');
+
+      if (totalPages > 1) {
+        pageBadge.classList.remove('hidden');
+        pageBadge.textContent = `${lightboxContext.pageIndex + 1} / ${totalPages} · ${page.label}`;
+        prevBtn.classList.remove('hidden');
+        nextBtn.classList.remove('hidden');
+      } else {
+        pageBadge.classList.add('hidden');
+        prevBtn.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+      }
+
+      if (lightboxContext.mode === 'outfit') {
+        actionBar.classList.remove('hidden');
+        dotsEl.innerHTML = lightboxContext.pages.map((p, idx) => `
+          <button type="button" onclick="lightboxContext.pageIndex=${idx}; renderLightboxView()"
+            class="px-2.5 py-1 rounded-lg text-xs cursor-pointer ${idx === lightboxContext.pageIndex ? 'bg-crimson text-rice-card font-bold' : 'bg-white border border-champagne text-stone-700'}">
+            ${idx + 1}. ${p.label}
+          </button>
+        `).join('');
+      } else {
+        actionBar.classList.add('hidden');
+      }
+
+      const m = document.getElementById('photo-lightbox');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function stepLightboxPage(delta) {
+      const n = lightboxContext.pages.length;
+      if (n <= 1) return;
+      lightboxContext.pageIndex = (lightboxContext.pageIndex + delta + n) % n;
+      renderLightboxView();
+    }
+
+    async function handleLightboxReplaceImage(e) {
+      const file = e.target.files[0];
+      if (!file || !file.type.startsWith('image/') || lightboxContext.mode !== 'outfit') return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const idx = outfits.findIndex(o => o.id === lightboxContext.outfitId);
+        if (idx === -1) return;
+        const bt = getBodyMeta(lightboxContext.bodyType);
+        const curPage = lightboxContext.pages[lightboxContext.pageIndex];
+        if (curPage && curPage.isVariant) {
+          outfits[idx][bt.variantField] = ev.target.result;
+        } else {
+          outfits[idx][bt.imgField] = ev.target.result;
+        }
+        outfits[idx].isDemo = false;
+        await storageSet('outfits', outfits);
+        renderOutfitArchive();
+        updateScopeStats();
+        openOutfitLightbox(lightboxContext.outfitId, lightboxContext.bodyType, lightboxContext.pageIndex);
+        showToast('已替换当前图片！', 'success');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    async function handleLightboxRemoveImage() {
+      if (lightboxContext.mode !== 'outfit') return;
+      const idx = outfits.findIndex(o => o.id === lightboxContext.outfitId);
+      if (idx === -1) return;
+      const bt = getBodyMeta(lightboxContext.bodyType);
+      const curPage = lightboxContext.pages[lightboxContext.pageIndex];
+      if (curPage && curPage.isVariant) {
+        outfits[idx][bt.variantField] = null;
+        await storageSet('outfits', outfits);
+        renderOutfitArchive();
+        updateScopeStats();
+        openOutfitLightbox(lightboxContext.outfitId, lightboxContext.bodyType, 0);
+        showToast(`已移除${bt.label}偏色图`, 'info');
+      } else {
+        outfits[idx][bt.imgField] = null;
+        await storageSet('outfits', outfits);
+        renderOutfitArchive();
+        updateScopeStats();
+        closePhotoLightbox();
+        showToast(`已移除${bt.label}原色立绘`, 'info');
+      }
+    }
+
+    function closePhotoLightbox() {
+      const m = document.getElementById('photo-lightbox');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // 灯箱打开时支持键盘左右方向键翻页与 Esc 键关闭
+    window.addEventListener('keydown', (e) => {
+      const lightboxEl = document.getElementById('photo-lightbox');
+      if (!lightboxEl || lightboxEl.classList.contains('hidden')) return;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepLightboxPage(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepLightboxPage(1);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closePhotoLightbox();
+      }
+    });
+
+    function escapeAttr(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function toJpgBlob(dataUrl) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || 800;
+          canvas.height = img.naturalHeight || 1200;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(b => b ? resolve(b) : reject(new Error('转换失败')), 'image/jpeg', 0.94);
+        };
+        img.onerror = () => reject(new Error('加载失败'));
+        img.src = dataUrl;
+      });
+    }
+
+    async function exportZipArchive() {
+      const pickedBodies = BODY_TYPES.filter(bt => document.getElementById(`export-check-${bt.key}`)?.checked);
+
+      if (pickedBodies.length === 0) {
+        showToast('请至少勾选一个体型进行打包！', 'error');
+        return;
+      }
+
+      const sourceList = activeCharacterId === 'ALL'
+        ? outfits
+        : outfits.filter(o => (o.characterIds || []).includes(activeCharacterId));
+
+      if (sourceList.length === 0) {
+        showToast('当前没有可导出的外观数据', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-export-zip');
+      const oldHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span>正在打包...</span>`;
+
+      try {
+        const zip = new JSZip();
+        const folders = {};
+        pickedBodies.forEach(bt => {
+          folders[bt.key] = zip.folder(bt.label);
+        });
+
+        const sorted = [...sourceList].sort((a, b) => a.date.localeCompare(b.date));
+        const headers = ['\uFEFF推出日期', '外观名称', '别名', '类别', '官方标价'];
+        pickedBodies.forEach(bt => {
+          headers.push(`${bt.label}立绘文件名`);
+          headers.push(`${bt.label}点评`);
+        });
+        const csvRows = [headers.join(',')];
+
+        let imgCount = 0;
+        for (const item of sorted) {
+          const row = [
+            item.date,
+            item.name,
+            (item.alias || '').replace(/,/g, '，'),
+            `${item.mainCategory || inferMainCategoryFromSub(item.subCategory || item.category)}-${item.subCategory || item.category}`,
+            (item.price || '未标注').replace(/,/g, '，')
+          ];
+
+          for (const bt of pickedBodies) {
+            const fileName = `${item.name}（${bt.label}）.jpg`;
+            if (item[bt.imgField]) {
+              folders[bt.key].file(fileName, await toJpgBlob(item[bt.imgField]));
+              imgCount++;
+              row.push(fileName);
+            } else {
+              row.push('未上传');
+            }
+            row.push((item[bt.reviewField] || '').replace(/,/g, '，').replace(/\n/g, ' '));
+          }
+          csvRows.push(row.join(','));
+        }
+
+        const tag = pickedBodies.map(b => b.label).join('_');
+        zip.file(`外观归档清单（${tag}）.csv`, csvRows.join('\n'));
+
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `川川家衣橱_${tag}_${new Date().toISOString().slice(0, 10)}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+
+        showToast(`已按所选体型（${tag}）导出 ${imgCount} 张立绘及清单！`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('打包导出失败，请重试', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+      }
+    }
+
+    function exportJsonBackup() {
+      const data = JSON.stringify({ profileConfig, characters, namecards, outfits }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `川川家衣橱备份_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('已导出全量 JSON 备份', 'success');
+    }
+
+    function importJsonBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.profileConfig) {
+            profileConfig = { ...profileConfig, ...parsed.profileConfig };
+            await storageSet('profileConfig', profileConfig);
+            renderProfileHeader();
+          }
+          if (Array.isArray(parsed.characters) && parsed.characters.length > 0) {
+            characters = parsed.characters;
+            await storageSet('characters', characters);
+          }
+          if (Array.isArray(parsed.namecards)) {
+            namecards = parsed.namecards;
+            await storageSet('namecards', namecards);
+          }
+          if (Array.isArray(parsed.outfits)) {
+            outfits = parsed.outfits.map(o => {
+              let sub = o.subCategory || o.category || '商城成衣';
+              if (sub === '外装') sub = '外装礼盒';
+              if (sub === '同人外装') sub = '同人嘉年华';
+              return {
+                ...o,
+                mainCategory: o.mainCategory || inferMainCategoryFromSub(sub),
+                subCategory: sub,
+                category: sub,
+                alias: o.alias || '',
+                chengnanImg: o.chengnanImg || null,
+                zhengtaiImg: o.zhengtaiImg || null,
+                chengnvImg: o.chengnvImg || null,
+                luoliImg: o.luoliImg || null,
+                chengnanVariantImg: o.chengnanVariantImg || null,
+                zhengtaiVariantImg: o.zhengtaiVariantImg || null,
+                chengnvVariantImg: o.chengnvVariantImg || null,
+                luoliVariantImg: o.luoliVariantImg || null,
+                chengnanReview: o.chengnanReview || o.review || '',
+                zhengtaiReview: o.zhengtaiReview || '',
+                chengnvReview: o.chengnvReview || '',
+                luoliReview: o.luoliReview || '',
+                characterPurchase: o.characterPurchase || {}
+              };
+            });
+            await storageSet('outfits', outfits);
+          }
+          activeCharacterId = 'ALL';
+          syncBodyFilterVisibility();
+          renderYearFilterOptions();
+          renderCharacterWardrobeTabs();
+          renderSubCategoryFilterPills();
+          renderTodayOotdStage();
+          renderOutfitArchive();
+          updateScopeStats();
+          showToast('备份数据已成功恢复！', 'success');
+        } catch {
+          showToast('备份文件格式不正确', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    // 启动渲染
+    window.addEventListener('DOMContentLoaded', async () => {
+      await initAppData();
+      renderManualFourBodyUploadCards();
+      bindAvatarCropCanvasEvents();
+      bindNamecardCropCanvasEvents();
+      syncManualSubCategoryOptions();
+      syncBodyFilterVisibility();
+      renderYearFilterOptions();
+      renderCharacterWardrobeTabs();
+      renderSubCategoryFilterPills();
+      renderTodayOotdStage();
+      renderOutfitArchive();
+      updateScopeStats();
+    });
+  </script>
+</body>
+</html>
