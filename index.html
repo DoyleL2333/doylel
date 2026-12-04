@@ -93,24 +93,36 @@
     .ootd-corner-bl { bottom: 6px; left: 6px; border-bottom: 2px solid; border-left: 2px solid; }
     .ootd-corner-br { bottom: 6px; right: 6px; border-bottom: 2px solid; border-right: 2px solid; }
 
-    /* 三张名片层叠轮播与滑动切换动画 */
+    /* 三张名片层叠轮播与滑动切换动画（自适应手机/iPad/桌面屏幕） */
     .ootd-carousel-stage {
       position: relative;
       width: 100%;
-      height: 368px;
+      height: 310px;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
     }
 
+    @media (min-width: 640px) {
+      .ootd-carousel-stage {
+        height: 368px;
+      }
+    }
+
     .ootd-stack-card {
       position: absolute;
-      width: 222px;
+      width: 184px;
       aspect-ratio: 9 / 14;
       border-radius: 0.75rem;
       overflow: hidden;
       transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease, box-shadow 0.48s ease;
+    }
+
+    @media (min-width: 640px) {
+      .ootd-stack-card {
+        width: 222px;
+      }
     }
 
     .ootd-stack-center {
@@ -122,23 +134,43 @@
     .ootd-stack-left {
       z-index: 10;
       opacity: 0.42;
-      transform: translateX(-68px) scale(0.86) rotate(-3deg);
+      transform: translateX(-48px) scale(0.85) rotate(-3deg);
       cursor: pointer;
+    }
+    @media (min-width: 640px) {
+      .ootd-stack-left {
+        transform: translateX(-68px) scale(0.86) rotate(-3deg);
+      }
     }
     .ootd-stack-left:hover {
       opacity: 0.65;
-      transform: translateX(-74px) scale(0.88) rotate(-2deg);
+      transform: translateX(-54px) scale(0.87) rotate(-2deg);
+    }
+    @media (min-width: 640px) {
+      .ootd-stack-left:hover {
+        transform: translateX(-74px) scale(0.88) rotate(-2deg);
+      }
     }
 
     .ootd-stack-right {
       z-index: 10;
       opacity: 0.42;
-      transform: translateX(68px) scale(0.86) rotate(3deg);
+      transform: translateX(48px) scale(0.85) rotate(3deg);
       cursor: pointer;
+    }
+    @media (min-width: 640px) {
+      .ootd-stack-right {
+        transform: translateX(68px) scale(0.86) rotate(3deg);
+      }
     }
     .ootd-stack-right:hover {
       opacity: 0.65;
-      transform: translateX(74px) scale(0.88) rotate(2deg);
+      transform: translateX(54px) scale(0.87) rotate(2deg);
+    }
+    @media (min-width: 640px) {
+      .ootd-stack-right:hover {
+        transform: translateX(74px) scale(0.88) rotate(2deg);
+      }
     }
 
     @keyframes ootdSlideFromRight {
@@ -208,28 +240,28 @@
 
         <!-- 右侧：按自选体型打包导出 (.zip，支持成男/正太/成女/萝莉) + JSON备份 -->
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <div class="flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-rice-card/95 border border-champagne text-xs text-crimson font-bold shadow-sm">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-rice-card/95 border border-champagne text-xs text-crimson font-bold shadow-sm">
             <span>导出体型:</span>
-            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none py-0.5">
               <input type="checkbox" id="export-check-chengnan" checked class="w-3.5 h-3.5 accent-crimson rounded cursor-pointer" />
               <span>成男</span>
             </label>
-            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none py-0.5">
               <input type="checkbox" id="export-check-zhengtai" checked class="w-3.5 h-3.5 accent-crimson rounded cursor-pointer" />
               <span>正太</span>
             </label>
-            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none py-0.5">
               <input type="checkbox" id="export-check-chengnv" checked class="w-3.5 h-3.5 accent-crimson rounded cursor-pointer" />
               <span>成女</span>
             </label>
-            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none py-0.5">
               <input type="checkbox" id="export-check-luoli" checked class="w-3.5 h-3.5 accent-crimson rounded cursor-pointer" />
               <span>萝莉</span>
             </label>
           </div>
 
           <button type="button" onclick="exportZipArchive()" id="btn-export-zip"
-            class="px-4 py-2 rounded-xl bg-rice-card hover:bg-champagne-pale text-crimson border-2 border-champagne-light font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5 cursor-pointer">
+            class="px-3.5 sm:px-4 py-2 rounded-xl bg-rice-card hover:bg-champagne-pale text-crimson border-2 border-champagne-light font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5 cursor-pointer">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
             </svg>
@@ -237,11 +269,11 @@
           </button>
 
           <button type="button" onclick="exportJsonBackup()" title="导出全量数据备份"
-            class="px-2.5 py-2 rounded-xl bg-crimson-deep/80 hover:bg-crimson-deep border border-champagne-light/60 text-rice-card text-xs font-semibold transition cursor-pointer">
+            class="px-3 py-2 rounded-xl bg-crimson-deep/80 hover:bg-crimson-deep border border-champagne-light/60 text-rice-card text-xs font-semibold transition cursor-pointer">
             备份
           </button>
           <label title="导入JSON备份"
-            class="px-2.5 py-2 rounded-xl bg-crimson-deep/80 hover:bg-crimson-deep border border-champagne-light/60 text-rice-card text-xs font-semibold transition cursor-pointer">
+            class="px-3 py-2 rounded-xl bg-crimson-deep/80 hover:bg-crimson-deep border border-champagne-light/60 text-rice-card text-xs font-semibold transition cursor-pointer">
             导入
             <input type="file" accept=".json" class="hidden" onchange="importJsonBackup(event)" />
           </label>
@@ -251,13 +283,13 @@
   </header>
 
   <!-- 主体内容区 -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 sm:space-y-6">
 
     <!-- 1. 首页顶部：今日OOTD名片展示栏 + 全部外观总览 / 角色专属衣橱 -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+    <section class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-stretch">
 
-      <!-- 左侧 5 列：今日OOTD -->
-      <div class="lg:col-span-5 rice-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+      <!-- 左侧 5 列（iPad/桌面端）：今日OOTD -->
+      <div class="md:col-span-5 rice-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
         <div class="flex items-start justify-between gap-2 pb-3 border-b border-champagne">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
@@ -331,8 +363,8 @@
         </div>
       </div>
 
-      <!-- 右侧 7 列：全部外观总览 / 角色专属衣橱 -->
-      <div class="lg:col-span-7 rice-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+      <!-- 右侧 7 列（iPad/桌面端）：全部外观总览 / 角色专属衣橱 -->
+      <div class="md:col-span-7 rice-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
         <div class="space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3 border-b border-champagne pb-3">
             <div>
@@ -358,7 +390,7 @@
         </div>
 
         <!-- 下方计数方框 -->
-        <div class="grid grid-cols-2 gap-3 text-center">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-center">
           <div class="p-3 rounded-xl bg-rice border border-champagne">
             <div class="text-xs text-stone-600">成衣（礼盒/商城/同人/复刻/NPC）</div>
             <div class="font-serif text-xl font-bold text-crimson mt-0.5" id="stat-clothes-count">0</div>
@@ -452,44 +484,44 @@
     </section>
 
     <!-- 3. 筛选与视图工具栏 -->
-    <section class="rice-card rounded-2xl p-4 space-y-3">
+    <section class="rice-card rounded-2xl p-3.5 sm:p-4 space-y-3">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <!-- 角色专属衣橱筛选 -->
           <select id="filter-character-wardrobe-select" onchange="selectCharacterWardrobe(this.value)"
-            class="px-3 py-1.5 rounded-xl bg-champagne-pale border-2 border-champagne-warm text-xs font-bold text-crimson outline-none cursor-pointer">
+            class="w-full sm:w-auto px-3 py-2 sm:py-1.5 rounded-xl bg-champagne-pale border-2 border-champagne-warm text-xs font-bold text-crimson outline-none cursor-pointer">
           </select>
 
           <!-- 一级大类：全部大类 / 成衣 / 发型 -->
           <div class="inline-flex rounded-xl bg-rice p-0.5 border border-champagne" id="main-category-filter-group">
             <button type="button" onclick="setMainCategoryFilter('ALL')" data-main="ALL"
-              class="main-cat-pill px-3 py-1 rounded-lg text-xs font-bold bg-crimson text-rice-card cursor-pointer">全部大类</button>
+              class="main-cat-pill px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold bg-crimson text-rice-card cursor-pointer">全部大类</button>
             <button type="button" onclick="setMainCategoryFilter('成衣')" data-main="成衣"
-              class="main-cat-pill px-3 py-1 rounded-lg text-xs font-semibold text-stone-800 cursor-pointer">成衣</button>
+              class="main-cat-pill px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-stone-800 cursor-pointer">成衣</button>
             <button type="button" onclick="setMainCategoryFilter('发型')" data-main="发型"
-              class="main-cat-pill px-3 py-1 rounded-lg text-xs font-semibold text-stone-800 cursor-pointer">发型</button>
+              class="main-cat-pill px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-stone-800 cursor-pointer">发型</button>
           </div>
 
           <!-- 多选体型筛选（全选 / 成男 / 正太 / 成女 / 萝莉） -->
           <div id="body-type-multiselect-bar" class="flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-xs font-bold text-stone-800">
             <span class="text-crimson">展示体型:</span>
-            <label class="inline-flex items-center gap-1 cursor-pointer select-none pr-1.5 border-r border-champagne">
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none pr-1.5 border-r border-champagne py-0.5">
               <input type="checkbox" id="filter-body-all" checked onchange="handleSelectAllBodyFilters(this.checked)" class="w-3.5 h-3.5 accent-crimson cursor-pointer" />
               <span class="text-crimson">全选</span>
             </label>
-            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none py-0.5">
               <input type="checkbox" id="filter-body-chengnan" checked onchange="handleBodyFilterChange('chengnan')" class="w-3.5 h-3.5 accent-crimson cursor-pointer" />
               <span>成男</span>
             </label>
-            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none py-0.5">
               <input type="checkbox" id="filter-body-zhengtai" checked onchange="handleBodyFilterChange('zhengtai')" class="w-3.5 h-3.5 accent-crimson cursor-pointer" />
               <span>正太</span>
             </label>
-            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none py-0.5">
               <input type="checkbox" id="filter-body-chengnv" checked onchange="handleBodyFilterChange('chengnv')" class="w-3.5 h-3.5 accent-crimson cursor-pointer" />
               <span>成女</span>
             </label>
-            <label class="inline-flex items-center gap-1 cursor-pointer select-none">
+            <label class="inline-flex items-center gap-1 cursor-pointer select-none py-0.5">
               <input type="checkbox" id="filter-body-luoli" checked onchange="handleBodyFilterChange('luoli')" class="w-3.5 h-3.5 accent-crimson cursor-pointer" />
               <span>萝莉</span>
             </label>
@@ -501,15 +533,15 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <input type="text" id="filter-search-input" oninput="renderOutfitArchive()" placeholder="搜索名称 / 别名 / 偏色..."
-            class="px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm focus:border-crimson text-xs text-stone-900 outline-none w-36 sm:w-40" />
+            class="flex-1 sm:flex-initial px-3 py-2 sm:py-1.5 rounded-xl bg-rice border border-champagne-warm focus:border-crimson text-xs text-stone-900 outline-none w-36 sm:w-40" />
 
           <button type="button" onclick="toggleSortDirection()" id="btn-sort-dir"
-            class="px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-xs font-bold text-crimson cursor-pointer whitespace-nowrap">
+            class="px-3 py-2 sm:py-1.5 rounded-xl bg-rice border border-champagne-warm text-xs font-bold text-crimson cursor-pointer whitespace-nowrap">
             时间正序 ↑
           </button>
 
           <select id="filter-year-select" onchange="renderOutfitArchive()"
-            class="px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-xs font-bold text-stone-800 outline-none cursor-pointer">
+            class="px-3 py-2 sm:py-1.5 rounded-xl bg-rice border border-champagne-warm text-xs font-bold text-stone-800 outline-none cursor-pointer">
             <option value="ALL">全部年份</option>
           </select>
         </div>
@@ -519,11 +551,11 @@
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-champagne/50">
         <div class="flex flex-wrap items-center gap-1.5" id="sub-category-filter-pills"></div>
 
-        <div class="inline-flex rounded-xl bg-rice p-0.5 border border-champagne shrink-0">
+        <div class="inline-flex rounded-xl bg-rice p-0.5 border border-champagne shrink-0 ml-auto">
           <button type="button" onclick="setDisplayView('table')" id="btn-view-table"
-            class="px-3 py-1 rounded-lg text-xs font-bold bg-crimson text-rice-card cursor-pointer">表格</button>
+            class="px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold bg-crimson text-rice-card cursor-pointer">表格</button>
           <button type="button" onclick="setDisplayView('gallery')" id="btn-view-gallery"
-            class="px-3 py-1 rounded-lg text-xs font-semibold text-stone-800 cursor-pointer">画廊</button>
+            class="px-3 py-1.5 sm:py-1 rounded-lg text-xs font-semibold text-stone-800 cursor-pointer">画廊</button>
         </div>
       </div>
     </section>
@@ -924,17 +956,70 @@
 
   <script>
     // =========================================================
-    // 1. 四体型元数据统一配置（成男 / 正太 / 成女 / 萝莉）
+    // 1.1 图片自动无损适度压缩助手（保留高清细节的同时显著降低体积）
     // =========================================================
-    const BODY_TYPES = [
-      { key: 'chengnan', label: '成男', imgField: 'chengnanImg', variantField: 'chengnanVariantImg', reviewField: 'chengnanReview' },
-      { key: 'zhengtai', label: '正太', imgField: 'zhengtaiImg', variantField: 'zhengtaiVariantImg', reviewField: 'zhengtaiReview' },
-      { key: 'chengnv',  label: '成女', imgField: 'chengnvImg',  variantField: 'chengnvVariantImg',  reviewField: 'chengnvReview'  },
-      { key: 'luoli',    label: '萝莉', imgField: 'luoliImg',    variantField: 'luoliVariantImg',    reviewField: 'luoliReview'    }
-    ];
+    function compressImageDataUrl(dataUrl, options = {}) {
+      const { maxDimension = 1600, quality = 0.90 } = options;
+      return new Promise((resolve) => {
+        if (!dataUrl || typeof dataUrl !== 'string' || dataUrl.startsWith('data:image/svg+xml')) {
+          resolve(dataUrl);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          const origW = img.naturalWidth || img.width;
+          const origH = img.naturalHeight || img.height;
+          if (!origW || !origH) {
+            resolve(dataUrl);
+            return;
+          }
+          let targetW = origW;
+          let targetH = origH;
+          if (Math.max(origW, origH) > maxDimension) {
+            const ratio = maxDimension / Math.max(origW, origH);
+            targetW = Math.round(origW * ratio);
+            targetH = Math.round(origH * ratio);
+          }
 
-    function getBodyMeta(keyOrLabel) {
-      return BODY_TYPES.find(b => b.key === keyOrLabel || b.label === keyOrLabel) || BODY_TYPES[0];
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, targetW, targetH);
+
+          // 优先使用 WebP 高保真压缩（体积更小且支持透明通道），不支持时自动回退 JPEG
+          let compressed = canvas.toDataURL('image/webp', quality);
+          if (!compressed.startsWith('data:image/webp')) {
+            ctx.fillStyle = '#ffffff';
+            ctx.globalCompositeOperation = 'destination-over';
+            ctx.fillRect(0, 0, targetW, targetH);
+            compressed = canvas.toDataURL('image/jpeg', quality);
+          }
+
+          // 若压缩后反而比原图大（如极小图），则保留原图
+          resolve(compressed.length < dataUrl.length ? compressed : dataUrl);
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function readAndCompressImageFile(file, options = { maxDimension: 1600, quality: 0.90 }) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error('Invalid image file'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          const compressed = await compressImageDataUrl(ev.target.result, options);
+          resolve(compressed);
+        };
+        reader.onerror = () => reject(new Error('File read failed'));
+        reader.readAsDataURL(file);
+      });
     }
 
     // =========================================================
@@ -1010,6 +1095,17 @@
     const DEFAULT_MAIN_TITLE = '川川家今天的衣服 · 剑网3外观归档';
     const DEFAULT_SUB_TITLE = '角色衣橱 | 成衣 · 发型资料库';
     const DEFAULT_AVATAR_URL = 'https://pic.82314912.xyz/api/cfile/AgACAgEAAyEGAATEcCnBAAKcwWsQBKKVpIbfC2EYEoCX6iodDPNsAAKGDGsbWNGARJR8gSrjTEnrAQADAgADbQADPQQ';
+
+    const BODY_TYPES = [
+      { key: 'chengnan', label: '成男', imgField: 'chengnanImg', variantField: 'chengnanVariantImg', reviewField: 'chengnanReview' },
+      { key: 'zhengtai', label: '正太', imgField: 'zhengtaiImg', variantField: 'zhengtaiVariantImg', reviewField: 'zhengtaiReview' },
+      { key: 'chengnv', label: '成女', imgField: 'chengnvImg', variantField: 'chengnvVariantImg', reviewField: 'chengnvReview' },
+      { key: 'luoli', label: '萝莉', imgField: 'luoliImg', variantField: 'luoliVariantImg', reviewField: 'luoliReview' }
+    ];
+
+    function getBodyMeta(keyOrLabel) {
+      return BODY_TYPES.find(b => b.key === keyOrLabel || b.label === keyOrLabel) || BODY_TYPES[0];
+    }
 
     const CATEGORY_TREE = {
       '成衣': ['外装礼盒', '商城成衣', '同人嘉年华', '复刻外装', 'NPC外装'],
@@ -1426,7 +1522,10 @@
 
     function applyCroppedAvatar() {
       const canvas = document.getElementById('avatar-crop-canvas');
-      modalTempAvatarUrl = canvas.toDataURL('image/png');
+      modalTempAvatarUrl = canvas.toDataURL('image/webp', 0.92);
+      if (!modalTempAvatarUrl.startsWith('data:image/webp')) {
+        modalTempAvatarUrl = canvas.toDataURL('image/png');
+      }
       modalTempIsCustomAvatar = true;
       document.getElementById('modal-avatar-preview').src = modalTempAvatarUrl;
       document.getElementById('avatar-cropper-workspace').classList.add('hidden');
@@ -1737,7 +1836,10 @@
 
     async function applyCroppedNamecard() {
       const canvas = document.getElementById('namecard-crop-canvas');
-      const croppedDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      let croppedDataUrl = canvas.toDataURL('image/webp', 0.90);
+      if (!croppedDataUrl.startsWith('data:image/webp')) {
+        croppedDataUrl = canvas.toDataURL('image/jpeg', 0.90);
+      }
       const tIdx = namecardCropperState.targetIndex;
 
       if (tIdx >= 0 && namecards[tIdx]) {
@@ -2079,22 +2181,24 @@
       if (el) el.classList.remove('dropzone-highlight');
     }
 
-    function handleManualFileSelect(e, slot) {
+    async function handleManualFileSelect(e, slot) {
       const file = e.target.files[0];
       if (!file || !file.type.startsWith('image/')) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => applyManualTempPhoto(slot, ev.target.result);
-      reader.readAsDataURL(file);
+      try {
+        const compressed = await readAndCompressImageFile(file, { maxDimension: 1600, quality: 0.90 });
+        applyManualTempPhoto(slot, compressed);
+      } catch {}
     }
 
-    function handleManualDrop(e, slot) {
+    async function handleManualDrop(e, slot) {
       e.preventDefault();
       e.currentTarget.classList.remove('dropzone-highlight');
       const file = e.dataTransfer.files[0];
       if (!file || !file.type.startsWith('image/')) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => applyManualTempPhoto(slot, ev.target.result);
-      reader.readAsDataURL(file);
+      try {
+        const compressed = await readAndCompressImageFile(file, { maxDimension: 1600, quality: 0.90 });
+        applyManualTempPhoto(slot, compressed);
+      } catch {}
     }
 
     function applyManualTempPhoto(slot, dataUrl) {
@@ -2368,19 +2472,18 @@
     async function uploadOutfitBodyImg(e, outfitId, bodyKey) {
       const file = e.target.files[0];
       if (!file || !file.type.startsWith('image/')) return;
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
+      try {
+        const compressed = await readAndCompressImageFile(file, { maxDimension: 1600, quality: 0.90 });
         const idx = outfits.findIndex(o => o.id === outfitId);
         if (idx === -1) return;
         const bt = getBodyMeta(bodyKey);
-        outfits[idx][bt.imgField] = ev.target.result;
+        outfits[idx][bt.imgField] = compressed;
         outfits[idx].isDemo = false;
         await storageSet('outfits', outfits);
         renderOutfitArchive();
         updateScopeStats();
         showToast(`已归档「${outfits[idx].name}（${bt.label}）.jpg」`, 'success');
-      };
-      reader.readAsDataURL(file);
+      } catch {}
     }
 
     // 表格单元格：立绘缩小10%（w-20 h-[108px]），单体型/角色衣橱且上传过偏色图时并排展示原色与偏色图
@@ -2455,7 +2558,7 @@
       `;
     }
 
-    // 画廊模式：以图一（172px × 240px）作为固定基准尺寸，所有单图/双图/多图均保持完全一致的图片大小
+    // 画廊模式：以图一（172px × 240px）作为固定基准尺寸（移动端自适应不溢出），所有单图/双图/多图均保持一致大小
     function renderGalleryLargeCardSlot(item, bt, isVariantPage = false) {
       const src = isVariantPage ? item[bt.variantField] : item[bt.imgField];
       const pageIdx = isVariantPage ? 1 : 0;
@@ -2463,7 +2566,7 @@
 
       if (src) {
         return `
-          <div class="w-[172px] h-[240px] shrink-0">
+          <div class="w-[144px] h-[202px] sm:w-[172px] sm:h-[240px] shrink-0">
             <div onclick="openOutfitLightbox('${item.id}', '${bt.key}', ${pageIdx})"
               title="点击查看大图及翻页查看原色/偏色"
               class="relative w-full h-full rounded-2xl overflow-hidden border-2 border-champagne hover:border-crimson shadow-sm cursor-zoom-in group transition bg-rice">
@@ -2482,7 +2585,7 @@
       }
 
       return `
-        <div class="w-[172px] h-[240px] shrink-0">
+        <div class="w-[144px] h-[202px] sm:w-[172px] sm:h-[240px] shrink-0">
           <label title="点击上传${bt.label}立绘"
             class="w-full h-full rounded-2xl border-2 border-dashed border-champagne-warm bg-rice hover:bg-crimson/5 hover:border-crimson flex flex-col items-center justify-center gap-1.5 text-stone-500 hover:text-crimson cursor-pointer transition">
             <span class="text-2xl font-bold">+</span>
@@ -2556,7 +2659,7 @@
                         const vName = (pInfo.variantName || '').trim();
                         variantCellHtml = vName
                           ? `<span class="inline-block px-2.5 py-0.5 rounded-lg bg-champagne-pale text-crimson border border-champagne-warm text-xs font-bold">${escapeAttr(vName)}</span>`
-                          : `<span class="inline-block px-2.5 py-0.5 rounded-lg bg-crimson/10 text-crimson border border-crimson/25 text-xs font-bold">有（未命名）</span>`;
+                          : `<span class="inline-block px-2.5 py-0.5 rounded-lg bg-rice text-stone-700 border border-champagne text-xs font-bold">原色</span>`;
                       }
                     }
 
@@ -2617,7 +2720,7 @@
                 : null;
               const charBodyMeta = isCharFiltered ? getBodyMeta(activeChar.bodyType) : null;
               const charVariantLabel = isCharFiltered
-                ? (item[charBodyMeta.variantField] ? ((pInfo.variantName || '').trim() || '有（未命名）') : '原色')
+                ? (item[charBodyMeta.variantField] ? ((pInfo.variantName || '').trim() || '原色') : '原色')
                 : '';
               const showPurchasePrice = pInfo && (pInfo.channel === '万宝楼购入' || pInfo.channel === '线下交易购入') && (pInfo.purchasePrice || '').trim();
 
@@ -2797,28 +2900,26 @@
       }
     }
 
-    function handleEditModalVariantUpload(e, bodyKey) {
+    async function handleEditModalVariantUpload(e, bodyKey) {
       const file = e.target.files[0];
       if (!file || !file.type.startsWith('image/')) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        editModalTempVariants[bodyKey] = ev.target.result;
+      try {
+        const compressed = await readAndCompressImageFile(file, { maxDimension: 1600, quality: 0.90 });
+        editModalTempVariants[bodyKey] = compressed;
         refreshEditVariantPreviewUI();
-      };
-      reader.readAsDataURL(file);
+      } catch {}
     }
 
-    function handleEditModalVariantDrop(e, bodyKey) {
+    async function handleEditModalVariantDrop(e, bodyKey) {
       e.preventDefault();
       e.currentTarget.classList.remove('dropzone-highlight');
       const file = e.dataTransfer.files[0];
       if (!file || !file.type.startsWith('image/')) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        editModalTempVariants[bodyKey] = ev.target.result;
+      try {
+        const compressed = await readAndCompressImageFile(file, { maxDimension: 1600, quality: 0.90 });
+        editModalTempVariants[bodyKey] = compressed;
         refreshEditVariantPreviewUI();
-      };
-      reader.readAsDataURL(file);
+      } catch {}
     }
 
     function removeEditModalVariantImg(bodyKey) {
@@ -3073,16 +3174,16 @@
     async function handleLightboxReplaceImage(e) {
       const file = e.target.files[0];
       if (!file || !file.type.startsWith('image/') || lightboxContext.mode !== 'outfit') return;
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
+      try {
+        const compressed = await readAndCompressImageFile(file, { maxDimension: 1600, quality: 0.90 });
         const idx = outfits.findIndex(o => o.id === lightboxContext.outfitId);
         if (idx === -1) return;
         const bt = getBodyMeta(lightboxContext.bodyType);
         const curPage = lightboxContext.pages[lightboxContext.pageIndex];
         if (curPage && curPage.isVariant) {
-          outfits[idx][bt.variantField] = ev.target.result;
+          outfits[idx][bt.variantField] = compressed;
         } else {
-          outfits[idx][bt.imgField] = ev.target.result;
+          outfits[idx][bt.imgField] = compressed;
         }
         outfits[idx].isDemo = false;
         await storageSet('outfits', outfits);
@@ -3090,8 +3191,7 @@
         updateScopeStats();
         openOutfitLightbox(lightboxContext.outfitId, lightboxContext.bodyType, lightboxContext.pageIndex);
         showToast('已替换当前图片！', 'success');
-      };
-      reader.readAsDataURL(file);
+      } catch {}
       e.target.value = '';
     }
 
