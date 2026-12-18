@@ -664,6 +664,27 @@
       color: #FFFFFF !important;
     }
 
+  
+    /* 第37版：恢复首页双栏板块高度。今日OOTD仅延长卡片底部，不移动轮播灯箱与翻页控件。 */
+    @media (min-width: 768px) {
+      #ootd-overview-panel,
+      #wardrobe-overview-panel {
+        height: 520px !important;
+        min-height: 520px !important;
+        max-height: 520px !important;
+      }
+      /* 增加的20px全部留在卡片底部，维持标题、灯箱及翻页按钮原有位置。 */
+      #ootd-overview-panel {
+        padding-bottom: 40px !important;
+      }
+      /* 角色标签默认可视区域同步增加20px；超出部分仍在标签区域内滚动。 */
+      #character-wardrobe-tabs {
+        max-height: 210px !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+      }
+    }
+
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col selection:bg-crimson selection:text-white">
@@ -794,7 +815,7 @@
 
       <!-- 左侧 5 列：今日OOTD（三卡层叠滑动轮播） -->
       <div id="ootd-overview-panel" class="md:col-span-5 rice-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
-        <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-champagne">
+        <div id="ootd-panel-header" class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 pb-3 border-b border-champagne">
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <span class="w-2.5 h-2.5 rotate-45 bg-crimson inline-block"></span>
@@ -809,7 +830,7 @@
           </div>
 
           <button type="button" onclick="openNamecardManagerModal()"
-            class="px-3 py-1.5 rounded-xl bg-champagne-pale hover:bg-champagne/50 border border-champagne-warm text-stone-900 text-xs font-bold shadow-xs transition cursor-pointer flex items-center gap-1 shrink-0">
+            class="px-2.5 py-1 rounded-lg bg-champagne-pale hover:bg-champagne/50 border border-champagne-warm text-stone-900 text-[11px] font-bold shadow-xs transition cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap self-start">
             <span>⚙ 名片库管理</span>
           </button>
         </div>
@@ -836,7 +857,7 @@
       <!-- 右侧 7 列：全部外观总览 / 角色专属衣橱 -->
       <div id="wardrobe-overview-panel" class="md:col-span-7 rice-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
         <div class="space-y-3">
-          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-champagne pb-3">
+          <div id="wardrobe-overview-header" class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 border-b border-champagne pb-3">
             <div>
               <h2 id="unified-wardrobe-heading" class="font-serif text-lg sm:text-xl font-bold text-crimson">全部外观总览</h2>
               <p id="unified-wardrobe-subtitle" class="text-xs text-stone-600 mt-1">
@@ -844,7 +865,7 @@
               </p>
             </div>
             <button type="button" onclick="openCharacterManagerModal()"
-              class="px-3 py-1.5 rounded-xl bg-champagne-pale hover:bg-champagne/50 border border-champagne-warm text-stone-900 text-xs font-bold shadow-xs transition cursor-pointer flex items-center gap-1 shrink-0">
+              class="px-2.5 py-1 rounded-lg bg-champagne-pale hover:bg-champagne/50 border border-champagne-warm text-stone-900 text-[11px] font-bold shadow-xs transition cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap self-start">
               <span>⚙ 角色管理</span>
             </button>
           </div>
@@ -889,7 +910,7 @@
         <div class="flex items-center gap-2">
           <span class="w-2.5 h-2.5 rotate-45 bg-crimson inline-block"></span>
           <h2 class="font-serif text-lg font-bold text-crimson">录入新外观</h2>
-          <span class="text-xs text-stone-600">（支持成衣与发型两大类 · 四体型独立原色与偏色图）</span>
+
         </div>
         <div class="flex items-center gap-2">
           <span id="demo-data-badge" class="hidden items-center gap-2 text-xs bg-champagne/30 text-stone-800 px-3 py-1 rounded-full border border-champagne">
@@ -941,8 +962,8 @@
           </div>
 
           <div class="lg:col-span-2">
-            <label class="block text-xs font-bold text-stone-800 mb-1">官方标价</label>
-            <input type="text" id="manual-price" placeholder="28000通宝"
+            <label class="block text-xs font-bold text-stone-800 mb-1">官方标价（通宝）</label>
+            <input type="text" id="manual-price" inputmode="numeric" placeholder="输入价格，如28000"
               class="w-full px-3 py-2 rounded-xl bg-rice border border-champagne-warm focus:border-crimson outline-none text-sm text-stone-900" />
           </div>
         </div>
@@ -1061,8 +1082,8 @@
     <div onclick="event.stopPropagation()" class="rice-card rounded-2xl max-w-xl w-full overflow-hidden border-2 border-champagne shadow-2xl flex flex-col max-h-[92vh]">
       <div class="top-crimson-bar text-rice-card px-5 py-3.5 flex items-center justify-between shrink-0">
         <div>
-          <h3 class="font-serif text-lg font-bold text-champagne-light">自定义头像与标题设置</h3>
-          <p class="text-xs text-rice-card/90 mt-0.5">支持上传图片并拖拽、缩放裁剪专属头像，或恢复默认头像</p>
+          <h3 class="font-serif text-lg font-bold text-champagne-light">标题与自定义头像设置</h3>
+          <p class="text-xs text-rice-card/90 mt-0.5">支持自定义网站主标题与副标题，上传自定义头像，或恢复默认头像</p>
         </div>
         <button type="button" onclick="closeHeaderEditModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">✕</button>
       </div>
@@ -1113,7 +1134,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-bold text-crimson">头像预览与交互式裁剪</span>
             <div class="flex items-center gap-2">
-              <label class="px-3 py-1.5 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs font-bold cursor-pointer transition">
+              <label data-paste-input="avatar-crop-file-input" title="点击选择图片；也可将鼠标停留在此处后按 Ctrl+V / ⌘V 粘贴截图" class="px-3 py-1.5 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs font-bold cursor-pointer transition">
                 上传头像
                 <input type="file" id="avatar-crop-file-input" accept="image/*" class="hidden" onchange="handleAvatarFileForCrop(event)" />
               </label>
@@ -1126,7 +1147,7 @@
           <div id="avatar-normal-preview-box" class="flex items-center gap-4 pt-1">
             <img id="modal-avatar-preview-img" src="data:image/png;base64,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" onerror="this.onerror=null;this.src=createFallbackAvatarDataUrl()" alt="当前头像" class="w-20 h-20 rounded-2xl border-2 border-champagne object-cover bg-crimson shrink-0" />
             <p class="text-xs text-stone-600 leading-relaxed">
-              点击右上角<b>「上传头像」</b>选择本地图片，正方形原图默认完整铺满框内，支持自由拖拽平移与缩放。
+              点击<b>「上传头像」</b>选择本地图片，或将鼠标停留在按钮上按 Ctrl+V / ⌘V 粘贴截图；正方形原图支持拖拽平移与缩放。
             </p>
           </div>
 
@@ -1176,8 +1197,8 @@
     <div onclick="event.stopPropagation()" class="rice-card rounded-2xl max-w-2xl w-full overflow-hidden border-2 border-champagne shadow-2xl flex flex-col max-h-[90vh]">
       <div class="top-crimson-bar text-rice-card px-5 py-3.5 flex items-center justify-between shrink-0">
         <div>
-          <h3 class="font-serif text-lg font-bold text-champagne-light">角色衣橱管理</h3>
-          <p class="text-xs text-rice-card/90 mt-0.5">新建角色衣橱、修改已有角色姓名与设定体型、指定「嫡长子」主要角色或删除角色</p>
+          <h3 class="font-serif text-lg font-bold text-champagne-light">角色管理</h3>
+          <p class="text-xs text-rice-card/90 mt-0.5">新建角色、编辑已有角色设定、设置「嫡长子」或删除角色</p>
         </div>
         <button type="button" onclick="closeCharacterManagerModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">✕</button>
       </div>
@@ -1242,14 +1263,14 @@
     <div onclick="event.stopPropagation()" class="rice-card rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border-2 border-champagne shadow-2xl">
       <div class="top-crimson-bar text-rice-card px-5 py-3.5 flex items-center justify-between shrink-0">
         <div>
-          <h3 class="font-serif text-lg font-bold text-champagne-light">今日OOTD · 名片库与名片信息编辑</h3>
-          <p class="text-[11px] text-rice-card/90">上传名片时支持 9:14 名片比例裁剪；点击任意已上传名片封面可直接更换图片并重新裁剪。</p>
+          <h3 class="font-serif text-lg font-bold text-champagne-light">名片库与名片信息管理</h3>
+          <p class="text-[11px] text-rice-card/90">点击上传入口选择本地图片，或将鼠标停留在上传入口后按 Ctrl+V / ⌘V 粘贴截图；点击已上传名片封面可更换图片</p>
         </div>
         <button type="button" onclick="closeNamecardManagerModal()" class="w-8 h-8 rounded-lg bg-rice-card/20 hover:bg-rice-card/35 text-white font-bold cursor-pointer">✕</button>
       </div>
 
       <div class="px-5 py-3 bg-rice border-b border-champagne flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <label class="px-4 py-2 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs font-bold cursor-pointer shadow-sm transition">
+        <label data-paste-input="namecard-new-file-input" title="点击选择图片；也可将鼠标停留在此处后按 Ctrl+V / ⌘V 粘贴截图" class="px-4 py-2 rounded-xl bg-crimson hover:bg-crimson-bright text-rice-card text-xs font-bold cursor-pointer shadow-sm transition">
           + 上传名片图片（支持裁剪）
           <input type="file" id="namecard-new-file-input" accept="image/*" class="hidden" onchange="handleNewNamecardFilePick(event)" />
         </label>
@@ -1333,8 +1354,8 @@
               class="w-full px-3 py-2 rounded-xl bg-white border border-champagne-warm focus:border-crimson outline-none text-stone-800" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-stone-800 mb-1">官方标价</label>
-            <input type="text" id="edit-outfit-price" placeholder="如：28000通宝"
+            <label class="block text-xs font-bold text-stone-800 mb-1">官方标价（通宝）</label>
+            <input type="text" id="edit-outfit-price" inputmode="numeric" placeholder="输入价格，如28000"
               class="w-full px-3 py-2 rounded-xl bg-white border border-champagne-warm focus:border-crimson outline-none text-stone-800" />
           </div>
           <div>
@@ -1778,7 +1799,7 @@
     const DEFAULT_SUB_TITLE = '角色衣橱 | 成衣 · 发型资料库';
 
     const CATEGORY_TREE = {
-      '成衣': ['外装礼盒', '商城成衣', '同人嘉年华', '复刻外装', 'NPC外装'],
+      '成衣': ['外装礼盒', '商城成衣', '同人嘉年华', '复刻外装', 'NPC外装', '联动外装'],
       '发型': ['金发', '红发', '灰发']
     };
 
@@ -1802,6 +1823,20 @@
       if (sub === '礼盒成衣') return '外装礼盒';
       if (sub === '同人外装') return '同人嘉年华';
       return sub || '外装礼盒';
+    }
+
+    function normalizeOfficialPriceInput(value) {
+      const digits = String(value || '').replace(/通宝/g, '').replace(/[^0-9]/g, '').trim();
+      return digits ? `${digits}通宝` : '未标注';
+    }
+
+    function getPurchaseChannel(pInfo = {}) {
+      const channels = Array.isArray(pInfo.channels) ? pInfo.channels : [];
+      return pInfo.channel || channels[0] || '商城在架购入';
+    }
+
+    function purchaseNeedsPrice(channel) {
+      return channel === '万宝楼购入' || channel === '线下交易购入';
     }
 
     function createFallbackAvatarDataUrl(sectName = '明教') {
@@ -1963,6 +1998,23 @@
           }
         ];
       }
+
+      // 名片绑定关系迁移：旧版仅按姓名匹配，升级后改用稳定角色 ID。
+      // 只有姓名唯一匹配时才自动绑定；同名/无法确认的旧名片保留为自由输入，避免误绑。
+      namecards = namecards.map(card => {
+        if (card.identityMode === 'bound' && card.characterId && characters.some(ch => ch.id === card.characterId)) {
+          return { ...card, sharedCharacterIds: Array.isArray(card.sharedCharacterIds) ? [...new Set(card.sharedCharacterIds)] : [] };
+        }
+        if (card.identityMode === 'free') {
+          return { ...card, characterId: null, sharedCharacterIds: Array.isArray(card.sharedCharacterIds) ? [...new Set(card.sharedCharacterIds)] : [] };
+        }
+        const matches = characters.filter(ch => (ch.name || '').trim() === (card.charName || '').trim());
+        if (matches.length === 1) {
+          return { ...card, identityMode: 'bound', characterId: matches[0].id, sharedCharacterIds: Array.isArray(card.sharedCharacterIds) ? [...new Set(card.sharedCharacterIds)] : [] };
+        }
+        return { ...card, identityMode: 'free', characterId: null, sharedCharacterIds: Array.isArray(card.sharedCharacterIds) ? [...new Set(card.sharedCharacterIds)] : [] };
+      });
+      await storageSet('namecards', namecards);
 
       const savedOutfits = await storageGet('outfits');
       if (Array.isArray(savedOutfits)) {
@@ -2342,11 +2394,188 @@
     // =========================================================
     // 6. 「今日OOTD」三卡层叠滑动轮播 + 高清名片库裁剪
     // =========================================================
+    function getNamecardIdentity(card) {
+      if (card.identityMode === 'bound') {
+        const owner = characters.find(ch => ch.id === card.characterId);
+        if (owner) return { name: owner.name || '未命名角色', sect: owner.sect || '江湖', bodyType: owner.bodyType || '' };
+      }
+      return { name: card.charName || '未命名角色', sect: card.sect || '江湖', bodyType: card.bodyType || '' };
+    }
+
     function getMatchedNamecardsForActiveScope() {
       if (activeCharacterId === 'ALL') return namecards;
-      const activeChar = characters.find(c => c.id === activeCharacterId);
-      if (!activeChar) return namecards;
-      return namecards.filter(card => (card.charName || '').trim() === activeChar.name.trim());
+      return namecards.filter(card =>
+        (card.identityMode === 'bound' && card.characterId === activeCharacterId) ||
+        (Array.isArray(card.sharedCharacterIds) && card.sharedCharacterIds.includes(activeCharacterId))
+      );
+    }
+
+    function getNamecardSignatureLength(value) {
+      const text = String(value || '');
+      try {
+        if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+          return [...new Intl.Segmenter('zh', { granularity: 'grapheme' }).segment(text)].length;
+        }
+      } catch (e) {}
+      return Array.from(text).length;
+    }
+
+    function updateNamecardSignatureState() {
+      const saveBtn = document.querySelector('#namecard-manager-modal button[onclick="saveNamecardEditsAndClose()"]');
+      const signatures = namecards.map(card => getNamecardSignatureLength(card.signature || ''));
+      const invalid = signatures.some(length => length > 15);
+      if (saveBtn) {
+        saveBtn.disabled = invalid;
+        saveBtn.classList.toggle('opacity-40', invalid);
+        saveBtn.classList.toggle('cursor-not-allowed', invalid);
+        saveBtn.title = invalid ? '存在超过15个字符的签名，请修改后再保存' : '';
+      }
+      document.querySelectorAll('[data-signature-count]').forEach(el => {
+        const index = Number(el.dataset.signatureCount);
+        const length = getNamecardSignatureLength(namecards[index]?.signature || '');
+        el.textContent = `${length}/15${length > 15 ? ' · 超出限制，无法保存' : ''}`;
+        el.className = `absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[10px] ${length > 15 ? 'text-red-600 font-bold' : 'text-stone-500'}`;
+      });
+    }
+
+    function updateNamecardBinding(index, mode, characterId) {
+      const card = namecards[index];
+      if (!card) return;
+      const oldOwnerId = card.identityMode === 'bound' ? card.characterId : null;
+      if (mode === 'bound') {
+        if (!characterId || !characters.some(ch => ch.id === characterId)) return;
+        const shares = new Set(Array.isArray(card.sharedCharacterIds) ? card.sharedCharacterIds : []);
+        if (oldOwnerId && oldOwnerId !== characterId) shares.add(oldOwnerId);
+        shares.delete(characterId);
+        card.identityMode = 'bound';
+        card.characterId = characterId;
+        card.sharedCharacterIds = [...shares];
+        const owner = characters.find(ch => ch.id === characterId);
+        card.charName = owner.name;
+        card.sect = owner.sect;
+      } else {
+        if (oldOwnerId) {
+          card.charName = getNamecardIdentity(card).name;
+          card.sect = getNamecardIdentity(card).sect;
+        }
+        card.identityMode = 'free';
+        card.characterId = null;
+        card.sharedCharacterIds = (card.sharedCharacterIds || []).filter(id => characters.some(ch => ch.id === id));
+      }
+      renderNamecardManagerList();
+      renderTodayOotdStage();
+    }
+
+    function filterNamecardShareOptions(index, query) {
+      const wrap = document.getElementById(`namecard-share-options-${index}`);
+      if (!wrap) return;
+      const term = String(query || '').trim().toLowerCase();
+      wrap.querySelectorAll('[data-share-search]').forEach(label => {
+        label.classList.toggle('hidden', term && !label.dataset.shareSearch.includes(term));
+      });
+    }
+
+    async function updateNamecardShare(index, characterId, checked) {
+      const card = namecards[index];
+      if (!card) return;
+      const wasInActivePool = getMatchedNamecardsForActiveScope().some(c => c.id === card.id);
+      const willRemainInScope = activeCharacterId === 'ALL' || checked || (card.identityMode === 'bound' && card.characterId === activeCharacterId) || (card.sharedCharacterIds || []).some(id => id !== characterId && id === activeCharacterId);
+      if (!checked && wasInActivePool && !willRemainInScope && card.id === currentOotdCardId) {
+        const currentEl = document.querySelector('.ootd-slide-center');
+        if (currentEl && currentEl.animate) await currentEl.animate([{ opacity: 1, filter: 'brightness(1)' }, { opacity: 0, filter: 'brightness(0)' }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
+        currentOotdCardId = null;
+      }
+      const shares = new Set(Array.isArray(card.sharedCharacterIds) ? card.sharedCharacterIds : []);
+      if (checked) shares.add(characterId); else shares.delete(characterId);
+      if (card.identityMode === 'bound') shares.delete(card.characterId);
+      card.sharedCharacterIds = [...shares];
+      renderTodayOotdStage();
+    }
+
+    function handleNamecardIdentityInput(index, field, value) {
+      if (!namecards[index] || namecards[index].identityMode === 'bound') return;
+      namecards[index][field] = value;
+      renderTodayOotdStage();
+    }
+
+    function showNamecardCharacterSelectDialog(titleText, descriptionText, initialId = '') {
+      return new Promise(resolve => {
+        const overlay = document.createElement('div');
+        overlay.className = 'fixed inset-0 z-[90] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4';
+        overlay.innerHTML = `
+          <div class="rice-card rounded-2xl border-2 border-champagne shadow-2xl w-full max-w-md p-5 space-y-4" role="dialog" aria-modal="true">
+            <div><h3 class="font-serif text-lg font-bold text-crimson">${escapeAttr(titleText)}</h3><p class="text-xs text-stone-600 mt-1">${escapeAttr(descriptionText)}</p></div>
+            <label class="block text-xs font-bold text-stone-700">选择角色
+              <select data-character-choice class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-champagne-warm text-sm text-stone-900 outline-none">
+                ${characters.map(ch => `<option value="${escapeAttr(ch.id)}" ${ch.id === initialId ? 'selected' : ''}>${escapeAttr(ch.name)} · ${escapeAttr(ch.sect || '江湖')} · ${escapeAttr(ch.bodyType || '')}</option>`).join('')}
+              </select>
+            </label>
+            <div class="flex justify-end gap-2"><button type="button" data-cancel class="px-3 py-2 rounded-xl border border-champagne-warm text-xs font-bold text-stone-700">取消</button><button type="button" data-confirm class="px-3 py-2 rounded-xl bg-crimson text-rice-card text-xs font-bold">确认选择</button></div>
+          </div>`;
+        const finish = value => { overlay.remove(); resolve(value); };
+        overlay.addEventListener('click', event => { if (event.target === overlay) finish(null); });
+        overlay.querySelector('[data-cancel]').addEventListener('click', () => finish(null));
+        overlay.querySelector('[data-confirm]').addEventListener('click', () => finish(overlay.querySelector('[data-character-choice]').value || null));
+        document.body.appendChild(overlay);
+        overlay.querySelector('[data-character-choice]')?.focus();
+      });
+    }
+
+    async function handleNamecardModeChange(index, mode) {
+      const card = namecards[index];
+      if (!card) return;
+      if (mode === 'free') { updateNamecardBinding(index, 'free', null); return; }
+      const preferred = characters.find(ch => ch.id === activeCharacterId) || null;
+      if (!characters.length) { renderNamecardManagerList(); showToast('请先创建角色，再绑定名片。', 'warning'); return; }
+      const selectedId = characters.length === 1 ? characters[0].id : await showNamecardCharacterSelectDialog('选择名片主绑定角色', '绑定后，名片姓名、门派和体型将跟随所选角色。', preferred?.id || '');
+      const target = characters.find(ch => ch.id === selectedId);
+      if (!target) { renderNamecardManagerList(); return; }
+      const accepted = confirm(`确定将这张名片绑定到「${target.name}」吗？\n\n绑定后，姓名、门派和体型将跟随该角色。之后可在“主绑定角色”中更换归属。`);
+      if (accepted) updateNamecardBinding(index, 'bound', target.id); else renderNamecardManagerList();
+    }
+
+    function handleNamecardOwnerChange(index, nextCharacterId) {
+      const card = namecards[index];
+      if (!card) return;
+      const oldOwner = characters.find(ch => ch.id === card.characterId);
+      const nextOwner = characters.find(ch => ch.id === nextCharacterId);
+      if (!nextOwner) return;
+      if (card.identityMode === 'bound' && oldOwner && oldOwner.id !== nextOwner.id) {
+        const accepted = confirm(`确定将这张名片的主绑定角色从「${oldOwner.name}」更换为「${nextOwner.name}」吗？
+
+更换后，名片姓名、门派和体型将跟随新角色；原主归属角色会保留为分享对象。`);
+        if (!accepted) { renderNamecardManagerList(); return; }
+      } else if (card.identityMode !== 'bound') {
+        const accepted = confirm(`确定将这张自由输入名片绑定到「${nextOwner.name}」吗？
+
+绑定后，名片身份信息将改为跟随该角色。`);
+        if (!accepted) { renderNamecardManagerList(); return; }
+      }
+      updateNamecardBinding(index, 'bound', nextCharacterId);
+    }
+
+    function checkFreeNamecardNameMatch(index) {
+      const card = namecards[index];
+      if (!card || card.identityMode !== 'free') return;
+      const value = (card.charName || '').trim();
+      if (!value) return;
+      const matches = characters.filter(ch => (ch.name || '').trim() === value);
+      if (!matches.length) return;
+      if (matches.length === 1) {
+        const target = matches[0];
+        if (confirm(`发现已有同名角色「${target.name} · ${target.sect || '江湖'} · ${target.bodyType || ''}」。
+
+是否将这张名片绑定到该角色？选择“取消”将继续保持自由输入，不会自动出现在该角色的专属轮播中。`)) {
+          updateNamecardBinding(index, 'bound', target.id);
+        }
+        return;
+      }
+      const choices = matches.map((ch, i) => `${i + 1}. ${ch.name} · ${ch.sect || '江湖'} · ${ch.bodyType || ''}`).join('\n');
+      const answer = prompt(`发现多个同名角色，请输入要绑定的序号；直接取消或留空则保持自由输入。\n\n${choices}`);
+      const selected = Number(answer) - 1;
+      if (answer !== null && Number.isInteger(selected) && matches[selected]) {
+        updateNamecardBinding(index, 'bound', matches[selected].id);
+      }
     }
 
     function renderTodayOotdStage() {
@@ -2369,7 +2598,7 @@
       } else {
         const ch = characters.find(c => c.id === activeCharacterId);
         badge.textContent = `${ch ? ch.name : ''}专属名片轮播`;
-        hint.textContent = `已联动角色衣橱「${ch ? ch.name : ''}」，仅轮播角色姓名匹配的名片`;
+        hint.textContent = '已联动角色衣橱，展示主归属及分享给该角色的名片';
       }
 
       if (pool.length === 0) {
@@ -2422,11 +2651,16 @@
             ` : ''}
 
             <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-1 pointer-events-none">
-              <div class="px-2 py-0.5 rounded-lg bg-black/65 backdrop-blur-sm border border-champagne text-champagne-light shadow flex items-center gap-1.5 max-w-full">
-                <span class="w-1.5 h-1.5 rounded-full bg-crimson-bright shrink-0"></span>
-                <span class="font-serif text-[11px] font-bold tracking-wide truncate">
-                  ${escapeAttr(card.charName || '未命名角色')} · ${escapeAttr(card.sect || '江湖')}
-                </span>
+              <div class="flex items-center gap-1.5 min-w-0">
+                <div class="px-2 py-0.5 rounded-lg bg-black/65 backdrop-blur-sm border border-champagne text-champagne-light shadow flex items-center gap-1.5 max-w-full">
+                  <span class="w-1.5 h-1.5 rounded-full bg-crimson-bright shrink-0"></span>
+                  <span class="font-serif text-[11px] font-bold tracking-wide truncate">
+                    ${escapeAttr(getNamecardIdentity(card).name)} · ${escapeAttr(getNamecardIdentity(card).sect)}
+                  </span>
+                </div>
+                ${activeCharacterId !== 'ALL' && card.identityMode === 'bound' && card.characterId !== activeCharacterId || activeCharacterId !== 'ALL' && card.identityMode !== 'bound' && Array.isArray(card.sharedCharacterIds) && card.sharedCharacterIds.includes(activeCharacterId) ? `
+                  <span class="px-2 py-0.5 rounded-md bg-amber-100/95 text-amber-900 border border-amber-300 text-[10px] font-bold shadow-sm shrink-0">共享</span>
+                ` : ''}
               </div>
             </div>
 
@@ -2492,7 +2726,8 @@
       const pool = getMatchedNamecardsForActiveScope();
       const card = pool.find(c => c.id === currentOotdCardId) || pool[0];
       if (!card) return;
-      openStandaloneLightbox(card.img, `${card.charName} · ${card.sect}`, card.signature || '');
+      const identity = getNamecardIdentity(card);
+      openStandaloneLightbox(card.img, `${identity.name} · ${identity.sect}`, card.signature || '');
     }
 
     // 名片库与 9:14 名片裁剪器（5倍高清像素输出，解决模糊）
@@ -2532,6 +2767,7 @@
 
     function triggerReplaceNamecard(index) {
       namecardCropperState.targetIndex = index;
+      activePasteImageInput = document.getElementById('namecard-replace-file-input');
       document.getElementById('namecard-replace-file-input').click();
     }
 
@@ -2668,13 +2904,14 @@
         namecards[tIdx].img = croppedDataUrl;
         showToast('已更换并裁剪名片图片！', 'success');
       } else {
-        const defaultChar = activeCharacterId !== 'ALL'
-          ? (characters.find(c => c.id === activeCharacterId)?.name || '鱼泽川')
-          : '鱼泽川';
+        const activeOwner = activeCharacterId !== 'ALL' ? characters.find(c => c.id === activeCharacterId) : null;
         namecards.push({
           id: 'card-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-          charName: defaultChar,
-          sect: '明教',
+          identityMode: activeOwner ? 'bound' : 'free',
+          characterId: activeOwner ? activeOwner.id : null,
+          sharedCharacterIds: [],
+          charName: activeOwner ? activeOwner.name : '',
+          sect: activeOwner ? activeOwner.sect : '江湖',
           signature: namecardCropperState.rawFileName || '江湖路远，衣袂生风。',
           img: croppedDataUrl
         });
@@ -2700,10 +2937,16 @@
 
       if (namecards.length === 0) {
         listEl.innerHTML = `<div class="text-center py-10 text-sm text-stone-600">暂无名片，请点击上方“+ 上传名片图片（支持裁剪）”。</div>`;
+        updateNamecardSignatureState();
         return;
       }
 
-      listEl.innerHTML = namecards.map((card, i) => `
+      listEl.innerHTML = namecards.map((card, i) => {
+        const isBound = card.identityMode === 'bound' && characters.some(ch => ch.id === card.characterId);
+        const owner = isBound ? characters.find(ch => ch.id === card.characterId) : null;
+        const identity = getNamecardIdentity(card);
+        const shareIds = Array.isArray(card.sharedCharacterIds) ? card.sharedCharacterIds : [];
+        return `
         <div class="p-4 rounded-2xl bg-rice-card border border-champagne flex flex-col sm:flex-row gap-4 items-start shadow-xs">
           <div onclick="triggerReplaceNamecard(${i})" title="点击更换并裁剪此名片图片"
             class="relative w-24 h-36 rounded-xl border-2 border-champagne overflow-hidden shrink-0 cursor-pointer group">
@@ -2713,45 +2956,103 @@
             </div>
           </div>
 
-          <div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-            <div>
-              <label class="block font-bold text-crimson mb-1">左上角：角色姓名</label>
-              <input type="text" value="${escapeAttr(card.charName || '')}" oninput="namecards[${i}].charName = this.value" placeholder="如：鱼泽川"
-                class="w-full px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-stone-900 font-bold outline-none" />
+          <div class="flex-1 w-full space-y-3 text-xs min-w-0">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-crimson mb-1">名片身份方式</label>
+                <select onchange="handleNamecardModeChange(${i}, this.value)"
+                  class="w-full px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-stone-900 font-bold outline-none">
+                  <option value="bound" ${isBound ? 'selected' : ''}>绑定角色 · 信息跟随角色</option>
+                  <option value="free" ${!isBound ? 'selected' : ''}>自由输入 · 信息独立维护</option>
+                </select>
+              </div>
+              ${isBound ? `
+                <div class="sm:col-span-2">
+                  <label class="block font-bold text-crimson mb-1">主绑定角色</label>
+                  <select id="namecard-owner-${i}" onchange="handleNamecardOwnerChange(${i}, this.value)"
+                    class="w-full px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-stone-900 font-bold outline-none">
+                    ${characters.map(ch => `<option value="${escapeAttr(ch.id)}" ${ch.id === owner.id ? 'selected' : ''}>${escapeAttr(ch.name)} · ${escapeAttr(ch.sect || '江湖')} · ${escapeAttr(ch.bodyType || '')}</option>`).join('')}
+                  </select>
+                  <p class="text-[10px] text-stone-500 mt-1">名片左上角身份信息自动读取该角色，修改角色资料后同步更新。</p>
+                </div>
+                <div class="sm:col-span-2 rounded-xl bg-rice p-2.5 border border-champagne/70">
+                  <div class="font-bold text-stone-700">当前名片身份</div>
+                  <div class="mt-1 text-stone-800">${escapeAttr(identity.name)} · ${escapeAttr(identity.sect)} · ${escapeAttr(identity.bodyType)}</div>
+                </div>
+              ` : `
+                <div>
+                  <label class="block font-bold text-crimson mb-1">左上角：角色姓名</label>
+                  <input type="text" value="${escapeAttr(card.charName || '')}" oninput="handleNamecardIdentityInput(${i}, 'charName', this.value)" onblur="checkFreeNamecardNameMatch(${i})" placeholder="如：鱼泽川"
+                    class="w-full px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-stone-900 font-bold outline-none" />
+                </div>
+                <div>
+                  <label class="block font-bold text-crimson mb-1">左上角：门派</label>
+                  <input type="text" value="${escapeAttr(card.sect || '')}" oninput="handleNamecardIdentityInput(${i}, 'sect', this.value)" placeholder="如：明教"
+                    class="w-full px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-stone-900 font-bold outline-none" />
+                </div>
+              `}
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-stone-800 mb-1">左下角：个性签名（最多15个字符）</label>
+                <div class="relative">
+                  <input type="text" value="${escapeAttr(card.signature || '')}" oninput="namecards[${i}].signature = this.value; updateNamecardSignatureState(); renderTodayOotdStage();" placeholder="输入名片签名..."
+                    class="w-full px-3 pr-16 py-1.5 rounded-xl bg-rice border border-champagne-warm text-stone-800 outline-none" />
+                  <span data-signature-count="${i}" class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></span>
+                </div>
+              </div>
             </div>
-            <div>
-              <label class="block font-bold text-crimson mb-1">左上角：门派</label>
-              <input type="text" value="${escapeAttr(card.sect || '')}" oninput="namecards[${i}].sect = this.value" placeholder="如：明教"
-                class="w-full px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-stone-900 font-bold outline-none" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block font-bold text-stone-800 mb-1">左下角：个性签名</label>
-              <input type="text" value="${escapeAttr(card.signature || '')}" oninput="namecards[${i}].signature = this.value" placeholder="输入名片签名..."
-                class="w-full px-3 py-1.5 rounded-xl bg-rice border border-champagne-warm text-stone-800 outline-none" />
-            </div>
+            <details class="rounded-xl bg-rice border border-champagne/70 p-2.5">
+              <summary class="font-bold text-stone-700 cursor-pointer select-none">分享给其他角色（已分享 ${shareIds.filter(id => characters.some(ch => ch.id === id)).length} 个）</summary>
+              <input type="search" oninput="filterNamecardShareOptions(${i}, this.value)" placeholder="搜索角色姓名或门派..."
+                class="mt-2 mb-2 w-full px-3 py-1.5 rounded-lg bg-white border border-champagne-warm text-xs text-stone-800 outline-none" />
+              <div id="namecard-share-options-${i}" class="flex flex-wrap gap-x-3 gap-y-2">
+                ${characters.map(ch => {
+                  const isPrimary = isBound && ch.id === card.characterId;
+                  const checked = isPrimary || shareIds.includes(ch.id);
+                  return `<label data-share-search="${escapeAttr(`${ch.name} ${ch.sect || ''}`.toLowerCase())}" class="inline-flex items-center gap-1.5 ${isPrimary ? 'text-stone-400' : 'text-stone-700'}">
+                    <input type="checkbox" ${checked ? 'checked' : ''} ${isPrimary ? 'disabled' : ''}
+                      onchange="updateNamecardShare(${i}, '${escapeAttr(ch.id)}', this.checked)" />
+                    <span>${escapeAttr(ch.name)}${isPrimary ? '（主归属）' : ''}</span>
+                  </label>`;
+                }).join('') || '<span class="text-stone-500">暂无可分享的角色</span>'}
+              </div>
+              <p class="text-[10px] text-stone-500 mt-2">主归属角色始终拥有这张名片；其他角色只有在勾选分享后才会在专属轮播中看到。</p>
+            </details>
           </div>
           <div class="flex sm:flex-col gap-1.5 shrink-0">
-            <button type="button" onclick="currentOotdCardId='${card.id}'; renderTodayOotdStage(); showToast('已设为当前展示名片','info')"
-              class="px-2.5 py-1 rounded-lg bg-champagne/30 hover:bg-champagne/50 text-stone-900 text-xs font-bold cursor-pointer">
-              设为主展
-            </button>
+            <button type="button" onclick="currentOotdCardId='${escapeAttr(card.id)}'; renderTodayOotdStage(); showToast('已设为当前展示名片','info')"
+              class="px-2.5 py-1 rounded-lg bg-champagne/30 hover:bg-champagne/50 text-stone-900 text-xs font-bold cursor-pointer">设为主展</button>
             <button type="button" onclick="deleteNamecardItem(${i})"
-              class="px-2.5 py-1 rounded-lg bg-crimson/10 hover:bg-crimson/20 text-crimson text-xs font-bold cursor-pointer">
-              删除
-            </button>
+              class="px-2.5 py-1 rounded-lg bg-crimson/10 hover:bg-crimson/20 text-crimson text-xs font-bold cursor-pointer">删除</button>
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
+      updateNamecardSignatureState();
     }
 
     async function deleteNamecardItem(index) {
+      const card = namecards[index];
+      if (!card) return;
+      const wasCurrent = card.id === currentOotdCardId && getMatchedNamecardsForActiveScope().some(c => c.id === card.id);
+      if (wasCurrent) {
+        const currentEl = document.querySelector('.ootd-slide-center');
+        if (currentEl && currentEl.animate) {
+          await currentEl.animate([{ opacity: 1, filter: 'brightness(1)' }, { opacity: 0, filter: 'brightness(0)' }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
+        }
+      }
       namecards.splice(index, 1);
+      if (wasCurrent) currentOotdCardId = null;
       await storageSet('namecards', namecards);
       renderNamecardManagerList();
       renderTodayOotdStage();
+      showToast('名片已删除，并从所有角色轮播中移除', 'success');
     }
 
     async function saveNamecardEditsAndClose() {
+      if (namecards.some(card => getNamecardSignatureLength(card.signature || '') > 15)) {
+        showToast('存在超过15个字符的签名，请修改后再保存', 'error');
+        updateNamecardSignatureState();
+        return;
+      }
       await storageSet('namecards', namecards);
       renderTodayOotdStage();
       closeNamecardManagerModal();
@@ -2966,8 +3267,15 @@
       if (demoIds.size === 0) return;
       if (!confirm(`确定清空 ${demoIds.size} 个示例角色吗？已录入的外观不会删除，只会解除与这些角色的关联。`)) return;
 
+      namecards = namecards.map(card => {
+        if (card.identityMode === 'bound' && demoIds.has(card.characterId)) {
+          const owner = characters.find(ch => ch.id === card.characterId);
+          return { ...card, identityMode: 'free', characterId: null, charName: owner?.name || card.charName || '', sect: owner?.sect || card.sect || '江湖', bodyType: owner?.bodyType || '', sharedCharacterIds: (card.sharedCharacterIds || []).filter(id => !demoIds.has(id)) };
+        }
+        return { ...card, sharedCharacterIds: (card.sharedCharacterIds || []).filter(id => !demoIds.has(id)) };
+      });
       characters = characters.filter(ch => !ch.isDemo);
-      if (characters.length > 0 && !characters.some(ch => ch.isEldestSon)) {
+      if (characters.length > 0 && !characters.some(c => c.isEldestSon)) {
         characters[0].isEldestSon = true;
       }
       outfits = outfits.map(item => {
@@ -2979,6 +3287,7 @@
 
       if (demoIds.has(activeCharacterId)) activeCharacterId = 'ALL';
       await storageSet('characters', characters);
+      await storageSet('namecards', namecards);
       await storageSet('outfits', outfits);
       applyEffectiveTheme();
       syncBodyFilterVisibility();
@@ -3023,8 +3332,9 @@
       renderOutfitArchive();
       updateScopeStats();
       renderTodayOotdStage();
+      renderNamecardManagerList();
       closeCharacterManagerModal();
-      showToast('角色信息已更新！', 'success');
+      showToast('角色信息已更新，绑定名片已同步角色资料！', 'success');
     }
 
     async function handleCreateCharacter(e) {
@@ -3061,21 +3371,65 @@
       const targetCharacter = characters.find(c => c.id === charId);
       if (!targetCharacter) return;
       const linkedCount = outfits.filter(item => (item.characterIds || []).includes(charId)).length;
-      if (!confirm(`确定删除角色「${targetCharacter.name}」吗？该角色将从衣橱中移除，关联的 ${linkedCount} 件外观记录本身会保留。此操作无法自动撤销。`)) return;
-      characters = characters.filter(c => c.id !== charId);
-      if (characters.length > 0 && !characters.some(c => c.isEldestSon)) {
-        characters[0].isEldestSon = true;
+      if (!confirm(`确定删除角色「${targetCharacter.name}」吗？该角色关联的 ${linkedCount} 件外观记录本身会保留。此操作无法自动撤销。`)) return;
+
+      const ownedCards = namecards.filter(card => card.identityMode === 'bound' && card.characterId === charId);
+      let deleteOwnedCards = false;
+      if (ownedCards.length > 0) {
+        deleteOwnedCards = confirm(`该角色拥有 ${ownedCards.length} 张主归属名片。\n\n选择“确定”：同步删除这些名片（其他角色的分享中也会一并移除）。\n选择“取消”：保留名片并转为自由输入名片，保留其图片、签名及对其他角色的分享关系。`);
       }
+
+      const deletedCardIds = new Set();
+      if (ownedCards.length > 0 && deleteOwnedCards) {
+        if (ownedCards.some(card => card.id === currentOotdCardId)) {
+          const currentEl = document.querySelector('.ootd-slide-center');
+          if (currentEl && currentEl.animate) await currentEl.animate([{ opacity: 1, filter: 'brightness(1)' }, { opacity: 0, filter: 'brightness(0)' }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
+        }
+        ownedCards.forEach(card => deletedCardIds.add(card.id));
+        namecards = namecards.filter(card => !deletedCardIds.has(card.id));
+      } else if (ownedCards.length > 0) {
+        namecards = namecards.map(card => {
+          if (card.identityMode !== 'bound' || card.characterId !== charId) return card;
+          const snapshot = getNamecardIdentity(card);
+          return {
+            ...card,
+            identityMode: 'free',
+            characterId: null,
+            charName: snapshot.name,
+            sect: snapshot.sect,
+            bodyType: snapshot.bodyType,
+            sharedCharacterIds: (card.sharedCharacterIds || []).filter(id => id !== charId)
+          };
+        });
+      }
+      // 该角色若只是分享接收者，则只解除分享，不删除名片。
+      namecards = namecards.map(card => ({
+        ...card,
+        sharedCharacterIds: (card.sharedCharacterIds || []).filter(id => id !== charId)
+      }));
+
+      characters = characters.filter(c => c.id !== charId);
+      if (characters.length > 0 && !characters.some(c => c.isEldestSon)) characters[0].isEldestSon = true;
       if (activeCharacterId === charId) activeCharacterId = 'ALL';
+      if (deletedCardIds.has(currentOotdCardId)) currentOotdCardId = null;
+
       await storageSet('characters', characters);
+      await storageSet('namecards', namecards);
       applyEffectiveTheme();
       syncBodyFilterVisibility();
       renderCharacterWardrobeTabs();
       renderCharacterManagerList();
       renderOutfitArchive();
       updateScopeStats();
+      renderNamecardManagerList();
       renderTodayOotdStage();
-      showToast('已删除该角色衣橱', 'info');
+      if (ownedCards.length > 0 && deleteOwnedCards) {
+        showToast(`已删除角色「${targetCharacter.name}」及其${ownedCards.length}张主归属名片。`, 'success');
+      } else if (ownedCards.length > 0) {
+        showToast(`已删除角色「${targetCharacter.name}」，保留并转换了${ownedCards.length}张名片。请前往名片库管理查看和管理。`, 'success');
+      } else {
+        showToast(`已删除角色「${targetCharacter.name}」；其他名片的分享关系已同步更新。`, 'info');
+      }
     }
 
     function selectCharacterWardrobe(charId) {
@@ -3157,7 +3511,7 @@
                   ${bt.label}<br/>偏色
                 </div>
                 <div class="min-w-0">
-                  <div class="text-[11px] font-bold text-stone-700">${bt.label}偏色图（选填，支持拖拽）</div>
+                  <div class="text-[11px] font-bold text-stone-700">${bt.label}偏色图（选填）</div>
                   <div id="manual-variant-status-${bt.key}" class="text-[10px] text-stone-500 truncate"></div>
                 </div>
               </div>
@@ -3287,7 +3641,7 @@
       const date = document.getElementById('manual-date').value || '2026-08-27';
       const mainCategory = document.getElementById('manual-main-category').value;
       const subCategory = document.getElementById('manual-sub-category').value;
-      const price = document.getElementById('manual-price').value.trim() || '未标注';
+      const price = normalizeOfficialPriceInput(document.getElementById('manual-price').value);
 
       const checkedCharIds = Array.from(document.querySelectorAll('input[name="manualCharPick"]:checked')).map(cb => cb.value);
       const characterPurchase = {};
@@ -3730,7 +4084,8 @@
                     const charBodyMeta = activeChar ? getBodyMeta(activeChar.bodyType) : null;
                     const charBodyVariantImg = charBodyMeta ? item[charBodyMeta.variantField] : null;
                     const pInfo = activeChar ? (item.characterPurchase?.[activeChar.id] || { channel: '商城在架购入', purchasePrice: '', variantName: '' }) : null;
-                    const showPurchasePrice = pInfo && (pInfo.channel === '万宝楼购入' || pInfo.channel === '线下交易购入') && (pInfo.purchasePrice || '').trim();
+                    const purchaseChannel = pInfo ? getPurchaseChannel(pInfo) : '';
+                    const showPurchasePrice = pInfo && purchaseNeedsPrice(purchaseChannel) && (pInfo.purchasePrice || '').trim();
 
                     let variantCellHtml = '';
                     if (!isCharFiltered) {
@@ -3767,9 +4122,9 @@
                           ${variantCellHtml}
                         </td>
                         ${isCharFiltered ? `
-                          <td class="py-3 px-4 whitespace-nowrap align-top">
+                          <td class="py-3 px-4 align-top">
                             <span class="inline-block px-2.5 py-0.5 rounded-lg bg-champagne-pale border border-champagne-warm text-xs font-bold text-stone-900">
-                              ${pInfo.channel}
+                              ${escapeAttr(purchaseChannel)}
                             </span>
                             ${showPurchasePrice ? `
                               <div class="text-[11px] font-bold text-crimson mt-1">购入价格：${escapeAttr(pInfo.purchasePrice)}元</div>
@@ -3802,11 +4157,12 @@
               const itemMain = item.mainCategory || inferMainCategoryFromSub(item.subCategory || item.category);
               const itemSub = item.subCategory || item.category;
               const pInfo = isCharFiltered ? (item.characterPurchase?.[activeChar.id] || { channel: '商城在架购入', purchasePrice: '', variantName: '' }) : null;
+              const purchaseChannel = pInfo ? getPurchaseChannel(pInfo) : '';
               const charBodyMeta = isCharFiltered ? getBodyMeta(activeChar.bodyType) : null;
               const charVariantLabel = isCharFiltered
                 ? (item[charBodyMeta.variantField] ? ((pInfo.variantName || '').trim() || '未填写') : '原色')
                 : '';
-              const showPurchasePrice = pInfo && (pInfo.channel === '万宝楼购入' || pInfo.channel === '线下交易购入') && (pInfo.purchasePrice || '').trim();
+              const showPurchasePrice = pInfo && purchaseNeedsPrice(purchaseChannel) && (pInfo.purchasePrice || '').trim();
 
               const isSingleBodyGallery = visibleBodies.length === 1;
               let slots = [];
@@ -3889,8 +4245,9 @@
                     <div class="flex items-center justify-between gap-2 text-xs text-stone-600 pt-0.5">
                       <span>${item.date} · <b class="text-stone-800">${item.price || '未标注'}</b></span>
                       ${isCharFiltered ? `
-                        <span class="text-right font-bold text-crimson">
-                          ${pInfo.channel}${showPurchasePrice ? ` · ${escapeAttr(pInfo.purchasePrice)}元` : ''}
+                        <span class="text-right font-bold text-crimson flex flex-col items-end gap-1">
+                          <span class="inline-block px-2 py-0.5 rounded-lg bg-champagne-pale border border-champagne-warm text-[11px]">${escapeAttr(purchaseChannel)}</span>
+                          ${showPurchasePrice ? `<span class="text-[11px]">购入价格：${escapeAttr(pInfo.purchasePrice)}元</span>` : ''}
                         </span>
                       ` : ''}
                     </div>
@@ -3922,7 +4279,7 @@
       document.getElementById('edit-outfit-name').value = item.name;
       document.getElementById('edit-outfit-alias').value = item.alias || '';
       document.getElementById('edit-outfit-date').value = item.date;
-      document.getElementById('edit-outfit-price').value = item.price || '';
+      document.getElementById('edit-outfit-price').value = String(item.price || '').replace(/通宝/g, '');
 
       const itemMain = item.mainCategory || inferMainCategoryFromSub(item.subCategory || item.category);
       const itemSub = item.subCategory || item.category;
@@ -3958,7 +4315,7 @@
         const charBodyMeta = activeChar ? getBodyMeta(activeChar.bodyType) : null;
         const pInfo = item.characterPurchase?.[activeCharacterId] || { channel: '商城在架购入', purchasePrice: '', variantName: '' };
         document.getElementById('edit-purchase-char-label').textContent = `「${activeChar ? activeChar.name : ''}」专属购入与偏色信息`;
-        document.getElementById('edit-outfit-channel').value = pInfo.channel || '商城在架购入';
+        document.getElementById('edit-outfit-channel').value = getPurchaseChannel(pInfo);
         document.getElementById('edit-outfit-purchase-price').value = pInfo.purchasePrice || '';
         document.getElementById('edit-char-variant-name').value = pInfo.variantName || '';
 
@@ -4060,11 +4417,8 @@
     function toggleEditPurchasePriceField() {
       const channel = document.getElementById('edit-outfit-channel').value;
       const priceWrap = document.getElementById('edit-purchase-price-wrap');
-      if (channel === '万宝楼购入' || channel === '线下交易购入') {
-        priceWrap.classList.remove('hidden');
-      } else {
-        priceWrap.classList.add('hidden');
-      }
+      if (purchaseNeedsPrice(channel)) priceWrap.classList.remove('hidden');
+      else priceWrap.classList.add('hidden');
     }
 
     function closeEditOutfitModal() {
@@ -4107,7 +4461,7 @@
       outfits[idx].date = document.getElementById('edit-outfit-date').value || outfits[idx].date;
       outfits[idx].mainCategory = document.getElementById('edit-outfit-main-cat').value;
       outfits[idx].subCategory = document.getElementById('edit-outfit-sub-cat').value;
-      outfits[idx].price = document.getElementById('edit-outfit-price').value.trim() || '未标注';
+      outfits[idx].price = normalizeOfficialPriceInput(document.getElementById('edit-outfit-price').value);
 
       BODY_TYPES.forEach(bt => {
         outfits[idx][bt.variantField] = editModalTempVariants[bt.key];
@@ -4120,7 +4474,7 @@
 
       if (activeCharacterId !== 'ALL') {
         const channelVal = document.getElementById('edit-outfit-channel').value;
-        const priceVal = (channelVal === '万宝楼购入' || channelVal === '线下交易购入')
+        const priceVal = purchaseNeedsPrice(channelVal)
           ? document.getElementById('edit-outfit-purchase-price').value.trim()
           : '';
         const activeChar = characters.find(c => c.id === activeCharacterId);
@@ -4236,7 +4590,9 @@
       const actionsBar = document.getElementById('lightbox-outfit-actions');
       if (lightboxContext.mode === 'outfit') {
         actionsBar.classList.remove('hidden');
-        document.getElementById('lightbox-action-hint').textContent = `当前查看：${page.label}（按键盘 ← / → 方向键可翻页）`;
+        document.getElementById('lightbox-action-hint').textContent = lightboxContext.pages.length > 1
+          ? `当前查看：${page.label}（按键盘 ← / → 方向键可翻页）`
+          : `当前查看：${page.label}`;
       } else {
         actionsBar.classList.add('hidden');
       }
@@ -4524,6 +4880,67 @@
     }
 
     // 启动渲染
+    // 图片粘贴上传：悬停在任意图片上传入口后即可 Ctrl+V / ⌘V；
+    // 打开并关闭本地文件选择窗口不会清除目标输入框，动态生成的上传控件同样适用。
+    let activePasteImageInput = null;
+
+    function resolvePasteInputFromElement(element) {
+      if (!element || !element.closest) return null;
+      const explicit = element.closest('[data-paste-input]');
+      if (explicit) {
+        const target = document.getElementById(explicit.getAttribute('data-paste-input'));
+        if (target && target.matches('input[type="file"][accept*="image"]')) return target;
+      }
+      if (element.matches?.('input[type="file"][accept*="image"]')) return element;
+      const label = element.closest('label');
+      return label?.querySelector('input[type="file"][accept*="image"]') || null;
+    }
+
+    document.addEventListener('pointerover', event => {
+      const candidate = resolvePasteInputFromElement(event.target);
+      if (candidate) activePasteImageInput = candidate;
+    }, true);
+    document.addEventListener('focusin', event => {
+      const candidate = resolvePasteInputFromElement(event.target);
+      if (candidate) activePasteImageInput = candidate;
+    }, true);
+    document.addEventListener('click', event => {
+      const candidate = resolvePasteInputFromElement(event.target);
+      if (candidate) activePasteImageInput = candidate;
+    }, true);
+
+    document.addEventListener('paste', event => {
+      const items = event.clipboardData && event.clipboardData.items;
+      if (!items || !activePasteImageInput || !document.contains(activePasteImageInput)) return;
+      const focused = document.activeElement;
+      if (focused?.matches?.('input:not([type="file"]), textarea, select, [contenteditable="true"]')) return;
+      let imageFile = null;
+      for (const item of items) {
+        if (item.kind === 'file' && item.type && item.type.startsWith('image/')) {
+          imageFile = item.getAsFile();
+          if (imageFile) break;
+        }
+      }
+      if (!imageFile) return;
+      if (typeof DataTransfer === 'undefined') {
+        showToast('当前浏览器暂不支持粘贴上传，请使用文件选择或拖拽上传。', 'error');
+        return;
+      }
+      event.preventDefault();
+      try {
+        const transfer = new DataTransfer();
+        const extension = (imageFile.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+        const namedFile = new File([imageFile], `pasted-image-${Date.now()}.${extension}`, { type: imageFile.type });
+        transfer.items.add(namedFile);
+        activePasteImageInput.files = transfer.files;
+        activePasteImageInput.dispatchEvent(new Event('change', { bubbles: true }));
+        showToast('已接收剪贴板图片，正在处理…', 'success');
+      } catch (error) {
+        console.error('Paste image upload failed:', error);
+        showToast('粘贴图片失败，请改用文件选择或拖拽上传。', 'error');
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', async () => {
       await initAppData();
       bindAvatarCropCanvasEvents();
